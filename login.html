@@ -78,6 +78,35 @@
         <button type="submit">登入</button>
     </form>
     <p>還沒有帳號？<a href="register.php">申請帳號</a></p>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.querySelector('form');
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(form);
+
+                try {
+                    const res = await fetch('login.php', {
+                        method: 'POST',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: formData
+                    });
+
+                    const data = await res.json();
+                    if (data.success) {
+                        window.location.href = data.redirect || 'index.php';
+                    } else {
+                        alert(data.message || '登入失敗');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert('連線錯誤，請稍後再試。');
+                }
+            });
+        });
+    </script>
 </body>
 
 </html>

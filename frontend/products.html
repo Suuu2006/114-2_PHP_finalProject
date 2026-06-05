@@ -54,5 +54,90 @@
     <footer class="footer">
         <div class="shell">商品資料由 <a href="../api/products.php">API</a> 提供，前端頁面與後端分離。</div>
     </footer>
+    <script>
+        const apiBase = '../api';
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#39;');
+        }
+
+        function productCard(product) {
+            const image = product.image_path
+                ? `<img src="../${escapeHtml(product.image_path)}" alt="${escapeHtml(product.name)}">`
+                : '<div class="product-placeholder">🍰</div>';
+
+            return `
+                <article class="product-card fade-in">
+                    <div class="product-media">
+                        ${image}
+                        ${product.is_featured ? '<span class="badge featured">推薦商品</span>' : '<span class="badge">現貨販售</span>'}
+                    </div>
+                    <div class="product-body">
+                        <div>
+                            <h3>${escapeHtml(product.name)}</h3>
+                            <p>${escapeHtml(product.description ?? '經典甜點，適合日常分享與節慶送禮。')}</p>
+                        </div>
+                        <div class="product-footer">
+                            <div>
+                                <div class="price">NT$${Number(product.price ?? 0)}</div>
+                                <div class="stock">庫存 ${escapeHtml(product.stock ?? 0)} 件</div>
+                            </div>
+                            <a class="button secondary" href="#">查看</a>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        async function loadProductsPage() {
+            const list = document.querySelector('[data-product-list]');
+            const searchInput = document.querySelector('[data-search]');
+            const sortSelect = document.querySelector('[data-sort]');
+            const countLabel = document.querySelector('[data-count]');
+
+            async function renderProducts() {
+                const params = new URLSearchParams();
+                const query = searchInput?.value.trim();
+                const sort = sortSelect?.value;
+
+                if (query) params.set('q', query);
+                if (sort) params.set('sort', sort);
+
+                try {
+                    const resp = await fetch(`${apiBase}/products.php?${params.toString()}`);
+                    if (!resp.ok) throw new Error('Network error');
+                    const data = await resp.json();
+
+                    if (countLabel) countLabel.textContent = `共 ${data.meta.total} 項商品`;
+
+                    if (!data.items || !data.items.length) {
+                        list.innerHTML = '<div class="empty-state">目前沒有符合條件的商品。</div>';
+                        return;
+                    }
+
+                    list.innerHTML = data.items.map(productCard).join('');
+                } catch (err) {
+                    console.error(err);
+                }
+            }
+
+            searchInput?.addEventListener('input', () => {
+                window.clearTimeout(searchInput._timer);
+                searchInput._timer = window.setTimeout(renderProducts, 200);
+            });
+
+            sortSelect?.addEventListener('change', renderProducts);
+            await renderProducts();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (document.body.dataset.page === 'products') loadProductsPage();
+        });
+    </script>
 </body>
 </html>
