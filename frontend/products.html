@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>甜心小舖 | 商品列表</title>
+    <link rel="stylesheet" href="./assets/styles.css">
+    <script defer src="./assets/app.js"></script>
+</head>
+<body data-page="products">
+    <header class="topbar">
+        <div class="shell topbar-inner">
+            <a class="brand" href="./index.html">
+                <span class="brand-mark">S</span>
+                <span>甜心小舖</span>
+            </a>
+            <nav class="nav">
+                <a href="./index.html">首頁</a>
+                <a class="is-active" href="./products.html">商品列表</a>
+                <a href="../login.html">會員登入</a>
+                <a href="../register.php">會員註冊</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="page-hero">
+            <div class="shell">
+                <div class="eyebrow">使用者端商品列表</div>
+                <h1>甜點商品一覽</h1>
+                <p class="meta">以搜尋、排序與卡片式商品呈現，直接串接後端 API。</p>
+            </div>
+        </section>
+
+        <section class="products-shell">
+            <div class="shell">
+                <div class="toolbar">
+                    <input data-search type="search" placeholder="搜尋商品名稱或描述">
+                    <select data-sort>
+                        <option value="featured">推薦優先</option>
+                        <option value="price_asc">價格由低到高</option>
+                        <option value="price_desc">價格由高到低</option>
+                        <option value="stock_desc">庫存由高到低</option>
+                    </select>
+                    <div data-count>共 0 項商品</div>
+                </div>
+
+                <div class="product-grid" data-product-list>
+                    <div class="empty-state">正在載入商品資料...</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="shell">商品資料由 <a href="../api/products.php">API</a> 提供，前端頁面與後端分離。</div>
+    </footer>
+</body>
+</html>

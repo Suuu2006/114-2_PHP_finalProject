@@ -2,7 +2,7 @@
 // Database configuration
 
 $host = 'localhost';
-$db = 'final_a04';
+$db = 'dessert_shop';
 $user = 'root';
 $db_password = '';
 $charset = 'utf8mb4';

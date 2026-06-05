@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>甜心小舖 | 首頁</title>
+    <link rel="stylesheet" href="./assets/styles.css">
+    <script defer src="./assets/app.js"></script>
+</head>
+<body data-page="home">
+    <header class="topbar">
+        <div class="shell topbar-inner">
+            <a class="brand" href="./index.html">
+                <span class="brand-mark">S</span>
+                <span>甜心小舖</span>
+            </a>
+            <nav class="nav">
+                <a class="is-active" href="./index.html">首頁</a>
+                <a href="./products.html">商品列表</a>
+                <a href="../login.html">會員登入</a>
+                <a href="../register.php">會員註冊</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="shell hero-grid">
+                <div class="hero-copy">
+                    <div class="eyebrow">前後端分離展示版</div>
+                    <h1 data-home-title>甜心小舖</h1>
+                    <p data-home-subtitle>現做甜點、生日蛋糕、午後療癒點心，一站式選購。</p>
+                    <div class="hero-actions">
+                        <a class="button primary" data-home-action href="./products.html">逛商品</a>
+                        <a class="button secondary" href="#featured">看推薦商品</a>
+                    </div>
+
+                    <div class="hero-metrics">
+                        <div class="metric">
+                            <strong>24H</strong>
+                            <span>首頁與商品頁可獨立載入 API</span>
+                        </div>
+                        <div class="metric">
+                            <strong>100%</strong>
+                            <span>PHP + JSON 後端資料來源</span>
+                        </div>
+                        <div class="metric">
+                            <strong>3+</strong>
+                            <span>推薦品項、活動橫幅、商品搜尋</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero-panel">
+                    <div class="banner-slider" data-banners>
+                        <div class="banner-card" style="background: linear-gradient(135deg, #cf6b40, #f3ab6b);">
+                            <div class="banner-title">載入中</div>
+                            <div>正在抓取首頁活動資訊。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="shell">
+                <div class="section-head">
+                    <div>
+                        <h2>店鋪特色</h2>
+                        <p>從 README 的期末專案要求出發，先把最重要的前台體驗做完整。</p>
+                    </div>
+                </div>
+                <div class="feature-grid" data-highlights>
+                    <article class="feature-card">
+                        <h3>每日現做</h3>
+                        <p>當日製作、保留最佳口感與香氣。</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="featured">
+            <div class="shell">
+                <div class="section-head">
+                    <div>
+                        <h2>推薦商品</h2>
+                        <p>以 API 自動載入後端的 featured 商品。</p>
+                    </div>
+                    <a class="button secondary" href="./products.html">前往完整列表</a>
+                </div>
+                <div class="product-grid" data-featured>
+                    <div class="empty-state">正在載入商品資料...</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="shell">甜心小舖前台示意版，資料由 PHP API 提供。</div>
+    </footer>
+</body>
+</html>
