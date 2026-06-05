@@ -1,48 +1,9 @@
 <?php
-
-require_once 'db_config.php';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name = trim($_POST['name'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    $phone = trim($_POST['phone'] ?? '');
-    $password = $_POST['password'] ?? '';
-
-    $database = $pdo;
-
-    if (!($database instanceof PDO)) {
-        $register_error = '資料庫尚未連線。';
-    } elseif ($name === '' || $email === '' || $password === '') {
-        $register_error = '請填寫姓名、Email 與密碼。';
-    } else {
-        $checkStmt = $database->prepare('SELECT id FROM users WHERE email = ? LIMIT 1');
-        $checkStmt->execute([$email]);
-
-        if ($checkStmt->fetch()) {
-            $register_error = '此 Email 已經註冊過。';
-        } else {
-            $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-            $avatarPath = null;
-
-            if (isset($_FILES['avatar']) && $_FILES['avatar']['error'] === UPLOAD_ERR_OK) {
-                $ext = strtolower(pathinfo($_FILES['avatar']['name'], PATHINFO_EXTENSION));
-                $allowedExts = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
-
-                if (in_array($ext, $allowedExts, true)) {
-                    if (!is_dir('uploads')) {
-                        mkdir('uploads', 0777, true);
-                    }
-
-                    $avatarPath = 'uploads/avatar_' . uniqid() . '.' . $ext;
-                    move_uploaded_file($_FILES['avatar']['tmp_name'], $avatarPath);
-                }
-            }
-
-            $stmt = $database->prepare('INSERT INTO users (name, email, password, phone, avatar_path) VALUES (?, ?, ?, ?, ?)');
-            $stmt->execute([$name, $email, $hashedPassword, $phone ?: null, $avatarPath]);
-            $register_success = true;
-        }
-    }
+session_start();
+// 若已登入，導向個人資料頁
+if (isset($_SESSION['user_id'])) {
+    header('Location: profile.php');
+    exit;
 }
 ?>
 <!DOCTYPE html>
@@ -115,23 +76,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
     <h2>申請帳號</h2>
 
-    <?php if (!empty($register_error)): ?>
-        <p style="color:red; text-align:center; font-weight:bold;"><?php echo htmlspecialchars($register_error, ENT_QUOTES, 'UTF-8'); ?></p>
+    <?php if (!empty($_GET['error'])): ?>
+        <p style="color:red;"><?= htmlspecialchars($_GET['error']) ?></p>
     <?php endif; ?>
 
-    <?php if (!empty($register_success)): ?>
-        <p style="color:green; text-align:center; font-weight:bold;">註冊成功！請前往 <a href="login.html">登入</a>。</p>
-    <?php else: ?>
-        <form method="post" enctype="multipart/form-data">
-            <label>姓名：<input type="text" name="name" required></label><br>
-            <label>Email：<input type="email" name="email" required></label><br>
-            <label>電話：<input type="text" name="phone"></label><br>
-            <label>密碼：<input type="password" name="password" required></label><br>
-            <label>大頭貼：<input type="file" name="avatar" accept="image/*"></label><br>
-            <button type="submit">送出申請</button>
-        </form>
-        <p>已有帳號？<a href="login.html">登入</a></p>
-    <?php endif; ?>
+    <form action="register_process.php" method="post">
+        <label>姓名：<input type="text" name="name" required></label><br>
+        <label>帳號：<input type="text" name="username" required></label><br>
+        <label>密碼：<input type="password" name="password" required></label><br>
+        <label>電子郵件：<input type="email" name="email" required></label><br>
+        <button type="submit">送出申請</button>
+    </form>
+    <p>已有帳號？<a href="login.html">登入</a></p>
 </body>
 
 </html>
