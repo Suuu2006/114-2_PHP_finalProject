@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>管理後台</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --brand: #d96b3b;
+            --brand-deep: #b84c22
+        }
+
+        body {
+            font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+            background: linear-gradient(160deg, #fffaf4 0%, #fff4e7 60%, #fff9f0 100%);
+            min-height: 100vh
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, var(--brand), var(--brand-deep));
+            color: #fff;
+            font-weight: 800
+        }
+
+        .module-card {
+            cursor: pointer;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .9);
+            border: 1px solid rgba(110, 73, 45, .08)
+        }
+
+        .module-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 36px rgba(0, 0, 0, .06)
+        }
+
+        .period-btn {
+            border-radius: 999px;
+            padding: 6px 14px;
+            border: 1px solid rgba(110, 73, 45, .12);
+            background: #fff;
+            color: #7a6658
+        }
+
+        .period-btn.active {
+            background: linear-gradient(135deg, var(--brand), var(--brand-deep));
+            color: #fff;
+            border-color: transparent
+        }
+
+        .chart-card {
+            background: rgba(255, 255, 255, .92);
+            border: 1px solid rgba(110, 73, 45, .08);
+            border-radius: 16px;
+            padding: 16px
+        }
+
+        .modal-backdrop-custom {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .38);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1050
+        }
+
+        .modal-box {
+            background: #fff;
+            border-radius: 14px;
+            padding: 20px;
+            width: min(520px, calc(100% - 32px));
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar sticky-top px-3 py-2 mb-3">
+        <div class="container-fluid"
+            style="max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center">
+            <div class="d-flex align-items-center gap-2">
+                <div class="brand-mark">D</div><span class="h5 mb-0">管理後台</span>
+            </div>
+            <div><button id="btnLogout" class="btn btn-sm btn-outline-secondary">登出</button></div>
+        </div>
+    </nav>
+
+    <main style="max-width:1180px;margin:0 auto;padding:0 16px 32px">
+
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-md-4">
+                <div id="btnOrders" class="p-3 module-card h-100 text-center" role="button">
+                    <div style="font-size:1.8rem;color:var(--brand)"><i class="bi bi-receipt-cutoff"></i></div>
+                    <h6 class="mt-2 mb-1">訂單管理</h6><small class="text-muted">查看/編輯訂單</small>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div id="btnProductsLink" class="p-3 module-card h-100 text-center" role="button">
+                    <div style="font-size:1.8rem;color:#198754"><i class="bi bi-box-seam"></i></div>
+                    <h6 class="mt-2 mb-1">商品管理</h6>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div id="btnUsersLink" class="p-3 module-card h-100 text-center" role="button">
+                    <div style="font-size:1.8rem;color:#e67e22"><i class="bi bi-people"></i></div>
+                    <h6 class="mt-2 mb-1">會員管理</h6>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-card mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <div>
+                    <h6 class="mb-0">銷售統計（總覽）</h6><small class="text-muted">切換日/週/月</small>
+                </div>
+                <div class="d-flex gap-2" id="mainPeriodBtns">
+                    <button class="period-btn active" data-period="monthly">月</button>
+                    <button class="period-btn" data-period="weekly">週</button>
+                    <button class="period-btn" data-period="daily">日</button>
+                </div>
+            </div>
+            <div style="height:300px;position:relative"><canvas id="mainSalesChart"></canvas></div>
+            <div id="mainReportMsg" class="text-muted small text-center mt-2"></div>
+        </div>
+
+        <div id="content" class="text-center text-muted py-5">
+            <i class="bi bi-grid-3x3-gap" style="font-size:2.5rem;opacity:.28"></i>
+            <p class="mt-2 mb-0">請點選上方模組進入管理</p>
+        </div>
+    </main>
+
+    <div id="orderModalWrap" class="modal-backdrop-custom" style="display:none;">
+        <div class="modal-box">
+            <h6 id="modalTitle" class="mb-2">新增訂單</h6>
+            <form id="orderForm">
+                <input type="hidden" name="id" id="field_id">
+                <div class="mb-2"><label class="form-label small text-muted">會員 ID</label><input name="user_id"
+                        id="field_user_id" class="form-control" type="number" required></div>
+                <div class="mb-2"><label class="form-label small text-muted">總價</label><input name="total"
+                        id="field_total" class="form-control" type="number" step="0.01" required></div>
+                <div class="mb-2"><label class="form-label small text-muted">狀態</label>
+                    <select name="status" id="field_status" class="form-select">
+                        <option>pending</option>
+                        <option>paid</option>
+                        <option>processing</option>
+                        <option>completed</option>
+                        <option>cancelled</option>
+                    </select>
+                </div>
+                <div class="mb-2"><label class="form-label small text-muted">備註</label><textarea name="note"
+                        id="field_note" class="form-control" rows="2"></textarea></div>
+                <div class="d-flex justify-content-end gap-2"><button type="button" id="modalCancel"
+                        class="btn btn-sm btn-light">取消</button><button type="submit" class="btn btn-sm"
+                        style="background:linear-gradient(135deg,var(--brand),var(--brand-deep));color:#fff">儲存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+
+    <script>
+        (() => {
+            const escapeHtml = s => s == null ? '' : String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const formatMoney = v => Number(v).toLocaleString('zh-TW', { style: 'currency', currency: 'TWD', maximumFractionDigits: 0 });
+
+            // 主畫面圖表（初始化與切換週期）
+            (function initMainChart() {
+                const btns = document.getElementById('mainPeriodBtns');
+                let period = 'monthly';
+                btns.addEventListener('click', e => {
+                    const b = e.target.closest('[data-period]'); if (!b) return;
+                    btns.querySelectorAll('.period-btn').forEach(x => x.classList.remove('active'));
+                    b.classList.add('active');
+                    period = b.dataset.period;
+                    loadMainReport(period);
+                });
+                loadMainReport(period);
+            })();
+
+            async function loadMainReport(period) {
+                const msg = document.getElementById('mainReportMsg');
+                msg.textContent = '載入中…';
+                try {
+                    const res = await fetch(`/api/reports.php?action=sales&period=${encodeURIComponent(period)}`);
+                    const j = await res.json();
+                    if (!j.success) { msg.textContent = '載入失敗'; return; }
+                    const data = j.data || [];
+                    const ctx = document.getElementById('mainSalesChart').getContext('2d');
+                    if (window.mainSalesChartInstance) window.mainSalesChartInstance.destroy();
+
+                    const grad = ctx.createLinearGradient(0, 0, 0, 280);
+                    grad.addColorStop(0, 'rgba(217,107,59,0.45)');
+                    grad.addColorStop(1, 'rgba(217,107,59,0.02)');
+
+                    window.mainSalesChartInstance = new Chart(ctx, {
+                        type: period === 'weekly' ? 'bar' : 'line',
+                        data: {
+                            labels: data.map(r => r.label),
+                            datasets: [{
+                                label: '銷售金額',
+                                data: data.map(r => Number(r.total)),
+                                backgroundColor: period === 'weekly' ? 'rgba(217,107,59,0.65)' : grad,
+                                borderColor: 'rgba(184,76,34,0.9)',
+                                tension: 0.36,
+                                pointRadius: 3,
+                                fill: period !== 'weekly'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: { callbacks: { label: ctx => ' ' + formatMoney(ctx.parsed.y) } }
+                            },
+                            scales: {
+                                x: { grid: { display: false } },
+                                y: { beginAtZero: true, ticks: { callback: v => 'NT$' + Number(v).toLocaleString() } }
+                            }
+                        }
+                    });
+
+                    msg.textContent = '';
+                } catch (e) {
+                    msg.textContent = '伺服器錯誤';
+                }
+            }
+
+            // 三個主按鈕改為直接導頁（簡單清楚）
+            document.getElementById('btnOrders').addEventListener('click', () => { location.href = 'admin_orders.html'; });
+            document.getElementById('btnProductsLink').addEventListener('click', () => { location.href = 'admin_products.html'; });
+            document.getElementById('btnUsersLink').addEventListener('click', () => { location.href = 'admin_members.html'; });
+
+            // 登出
+            document.getElementById('btnLogout').addEventListener('click', async () => {
+                try { await fetch('/admin.php?action=logout', { method: 'POST' }); } catch (e) { }
+                location.href = 'login.html';
+            });
+
+        })();
+    </script>
+
+</body>
+
+</html>
