@@ -68,20 +68,27 @@ if (empty($user['verified_at'])) {
 	exit;
 }
 
+
 $_SESSION['user_id'] = $user['id'];
 $_SESSION['user_name'] = $user['name'];
 $_SESSION['account'] = $user['account'] ?? '';
 $_SESSION['email'] = $user['email'];
-$_SESSION['is_admin'] = (int) $user['is_admin'] === 1;
+// 將 is_admin 以整數 1/0 存入 session，並以此決定導頁
+$_SESSION['is_admin'] = ((int)($user['is_admin'] ?? 0) === 1) ? 1 : 0;
 
 $logStmt = $database->prepare('INSERT INTO logins (user_id, log_type) VALUES (?, 1)');
 $logStmt->execute([$user['id']]);
 
+// 處理 AJAX 與一般請求的導向：若為管理員導向 admin.html，否則導向 index.html
 if ($isAjax) {
-	header('Content-Type: application/json');
-	echo json_encode(['success' => true, 'redirect' => 'index.php']);
-	exit;
+    header('Content-Type: application/json');
+    echo json_encode(['success' => true, 'redirect' => ($_SESSION['is_admin'] === 1) ? 'admin.html' : 'index.html']);
+    exit;
 }
 
-header('Location: index.php');
-exit;
+if ($_SESSION['is_admin'] === 1) {
+    header('Location: admin.html');
+    exit;
+}
+header('Location: index.html');
+
