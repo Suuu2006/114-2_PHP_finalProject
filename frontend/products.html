@@ -16,6 +16,7 @@
             <nav class="nav">
                 <a href="./index.html">首頁</a>
                 <a class="is-active" href="./products.html">商品列表</a>
+                <a href="./cart.html">購物車 / 結帳</a>
                 <a href="../login.html">會員登入</a>
                 <a href="../register.php">會員註冊</a>
             </nav>
@@ -87,7 +88,7 @@
                                 <div class="price">NT$${Number(product.price ?? 0)}</div>
                                 <div class="stock">庫存 ${escapeHtml(product.stock ?? 0)} 件</div>
                             </div>
-                            <a class="button secondary" href="#">查看</a>
+                            <button class="button secondary" type="button" data-add-to-cart="${product.id}">加入購物車</button>
                         </div>
                     </div>
                 </article>
@@ -132,6 +133,33 @@
             });
 
             sortSelect?.addEventListener('change', renderProducts);
+            list?.addEventListener('click', async (event) => {
+                const button = event.target.closest('[data-add-to-cart]');
+                if (!button) return;
+
+                const productId = Number(button.dataset.addToCart);
+                try {
+                    const resp = await fetch('../api/cart.php', {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify({ action: 'add', product_id: productId, quantity: 1 }),
+                    });
+
+                    if (resp.status === 401) {
+                        location.href = '../login.html';
+                        return;
+                    }
+
+                    const data = await resp.json();
+                    if (!resp.ok || !data.success) throw new Error(data.message || '加入購物車失敗');
+
+                    button.textContent = '已加入';
+                    setTimeout(() => { button.textContent = '加入購物車'; }, 1200);
+                } catch (err) {
+                    alert(err.message || '加入購物車失敗');
+                }
+            });
             await renderProducts();
         }
 

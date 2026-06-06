@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>甜心小舖 | 購物車與結帳</title>
+    <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body data-page="cart">
+    <header class="topbar">
+        <div class="shell topbar-inner">
+            <a class="brand" href="./index.html">
+                <span class="brand-mark">S</span>
+                <span>甜心小舖</span>
+            </a>
+            <nav class="nav">
+                <a href="./index.html">首頁</a>
+                <a href="./products.html">商品列表</a>
+                <a class="is-active" href="./cart.html">購物車 / 結帳</a>
+                <a href="../login.html">會員登入</a>
+                <a href="../register.php">會員註冊</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="page-hero">
+            <div class="shell">
+                <div class="eyebrow">前後端分離結帳流程</div>
+                <h1>購物車與結帳</h1>
+                <p class="meta">先確認商品，再選擇取貨或外送與付款方式，最後由 API 建立訂單。</p>
+            </div>
+        </section>
+
+        <section class="cart-shell">
+            <div class="shell">
+                <div class="cart-grid">
+                    <div>
+                        <div class="cart-panel">
+                            <div class="section-head" style="margin-bottom: 14px;">
+                                <div>
+                                    <h2>購物車明細</h2>
+                                    <p>可即時調整數量或刪除項目。</p>
+                                </div>
+                                <span class="status-tag" id="cartStatus">載入中</span>
+                            </div>
+                            <div id="cartList" class="cart-list">
+                                <div class="empty-state">正在載入購物車資料...</div>
+                            </div>
+                        </div>
+
+                        <div class="order-panel" id="orderPanel" style="display:none;">
+                            <div class="section-head" style="margin-bottom: 14px;">
+                                <div>
+                                    <h2>訂單確認</h2>
+                                    <p>送出後會建立訂單並清空購物車。</p>
+                                </div>
+                                <span class="status-tag">Order Confirmed</span>
+                            </div>
+                            <div id="orderResult" class="muted-box"></div>
+                        </div>
+                    </div>
+
+                    <aside>
+                        <div class="summary-panel">
+                            <div class="section-head" style="margin-bottom: 14px;">
+                                <div>
+                                    <h2>結帳摘要</h2>
+                                    <p>確認金額與出貨方式。</p>
+                                </div>
+                            </div>
+                            <div class="cart-sum-row">
+                                <span>商品件數</span>
+                                <strong id="summaryCount">0</strong>
+                            </div>
+                            <div class="cart-sum-row">
+                                <span>小計</span>
+                                <strong id="summarySubtotal">NT$0.00</strong>
+                            </div>
+                            <div class="cart-sum-row">
+                                <span>總計</span>
+                                <strong class="cart-total" id="summaryTotal">NT$0.00</strong>
+                            </div>
+                            <p class="cart-note">外送與取貨都使用同一張訂單，只差在履約方式與聯絡地址。</p>
+                        </div>
+
+                        <div class="checkout-panel" style="margin-top: 18px;">
+                            <div class="section-head" style="margin-bottom: 14px;">
+                                <div>
+                                    <h2>訂單資訊</h2>
+                                    <p>請填入取貨 / 外送與付款資訊。</p>
+                                </div>
+                            </div>
+
+                            <form id="checkoutForm">
+                                <div class="field" style="margin-bottom: 12px;">
+                                    <label>履約方式</label>
+                                    <div class="radio-group">
+                                        <label class="radio-pill"><input type="radio" name="fulfillment_type" value="pickup" checked> 到店取貨</label>
+                                        <label class="radio-pill"><input type="radio" name="fulfillment_type" value="delivery"> 外送到府</label>
+                                    </div>
+                                </div>
+
+                                <div class="field" style="margin-bottom: 12px;">
+                                    <label>付款方式</label>
+                                    <select name="payment_method" required>
+                                        <option value="cash">現金</option>
+                                        <option value="card">信用卡</option>
+                                        <option value="transfer">轉帳</option>
+                                        <option value="line_pay">LINE Pay</option>
+                                    </select>
+                                </div>
+
+                                <div class="field-grid">
+                                    <div class="field">
+                                        <label>聯絡人姓名</label>
+                                        <input type="text" name="contact_name" required>
+                                    </div>
+                                    <div class="field">
+                                        <label>聯絡電話</label>
+                                        <input type="tel" name="contact_phone" required>
+                                    </div>
+                                </div>
+
+                                <div class="field" style="margin-top: 12px;">
+                                    <label>聯絡 Email</label>
+                                    <input type="email" name="contact_email">
+                                </div>
+
+                                <div class="field" id="addressField" style="margin-top: 12px;">
+                                    <label>外送地址</label>
+                                    <input type="text" name="delivery_address" placeholder="若選擇外送，請填寫地址">
+                                </div>
+
+                                <div class="field" style="margin-top: 12px;">
+                                    <label>備註</label>
+                                    <textarea name="note" placeholder="例如：希望下午 2 點後送達、蛋糕蠟燭數量等"></textarea>
+                                </div>
+
+                                <div class="muted-box" id="checkoutHint" style="margin: 14px 0;">目前為到店取貨模式。</div>
+                                <button class="button primary" type="submit" style="width:100%;">確認訂單</button>
+                            </form>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="shell">購物車資料由 <a href="../api/cart.php">API</a> 提供，結帳後會建立訂單與明細。</div>
+    </footer>
+
+    <script>
+        const apiBase = '../api';
+        const cartList = document.getElementById('cartList');
+        const cartStatus = document.getElementById('cartStatus');
+        const summaryCount = document.getElementById('summaryCount');
+        const summarySubtotal = document.getElementById('summarySubtotal');
+        const summaryTotal = document.getElementById('summaryTotal');
+        const checkoutForm = document.getElementById('checkoutForm');
+        const orderPanel = document.getElementById('orderPanel');
+        const orderResult = document.getElementById('orderResult');
+        const addressField = document.getElementById('addressField');
+        const checkoutHint = document.getElementById('checkoutHint');
+
+        let cartState = null;
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#39;');
+        }
+
+        function money(value) {
+            return `NT$${Number(value ?? 0).toFixed(2)}`;
+        }
+
+        function cartEmptyView() {
+            return `
+                <div class="cart-empty">
+                    <h3>購物車目前是空的</h3>
+                    <p>先到商品列表加入喜歡的甜點，再回來結帳。</p>
+                    <a class="button primary" href="./products.html">前往商品列表</a>
+                </div>
+            `;
+        }
+
+        function cartItemView(item) {
+            const image = item.image_path
+                ? `<img src="../${escapeHtml(item.image_path)}" alt="${escapeHtml(item.name)}">`
+                : '<div class="product-placeholder">🍰</div>';
+
+            return `
+                <article class="cart-item fade-in">
+                    <div class="cart-item-media">${image}</div>
+                    <div class="cart-item-body">
+                        <div class="cart-item-top">
+                            <div>
+                                <h3 class="cart-item-title">${escapeHtml(item.name)}</h3>
+                                <p class="cart-item-meta">${escapeHtml(item.description || '經典甜點，適合分享與送禮。')}</p>
+                            </div>
+                            <strong class="price">${money(item.subtotal)}</strong>
+                        </div>
+
+                        <div class="cart-item-controls">
+                            <div>
+                                <div class="stock">單價 ${money(item.unit_price)} · 庫存 ${escapeHtml(item.stock)} 件</div>
+                            </div>
+                            <div class="qty-control">
+                                <button type="button" data-action="dec" data-id="${item.cart_item_id}">-</button>
+                                <input type="number" min="1" max="${escapeHtml(item.stock)}" value="${escapeHtml(item.quantity)}" data-qty-input data-id="${item.cart_item_id}">
+                                <button type="button" data-action="inc" data-id="${item.cart_item_id}">+</button>
+                            </div>
+                            <button class="button secondary" type="button" data-action="remove" data-id="${item.cart_item_id}">刪除</button>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function updateSummary(summary) {
+            summaryCount.textContent = summary?.item_count ?? 0;
+            summarySubtotal.textContent = money(summary?.subtotal ?? 0);
+            summaryTotal.textContent = money(summary?.total ?? 0);
+        }
+
+        function updateCheckoutMode() {
+            const fulfillment = checkoutForm.querySelector('input[name="fulfillment_type"]:checked')?.value || 'pickup';
+            const isDelivery = fulfillment === 'delivery';
+            addressField.style.display = isDelivery ? 'block' : 'none';
+            checkoutHint.textContent = isDelivery
+                ? '目前為外送模式，請填寫地址與完整聯絡資訊。'
+                : '目前為到店取貨模式，若有特殊需求請寫在備註。';
+        }
+
+        function fillDefaults(data) {
+            const defaults = data.checkout_defaults || {};
+            checkoutForm.elements.contact_name.value = defaults.contact_name || '';
+            checkoutForm.elements.contact_phone.value = defaults.contact_phone || '';
+            checkoutForm.elements.contact_email.value = defaults.contact_email || '';
+            checkoutForm.elements.delivery_address.value = defaults.delivery_address || '';
+            checkoutForm.elements.payment_method.value = defaults.payment_method || 'cash';
+            const fulfillment = defaults.fulfillment_type || 'pickup';
+            const radio = checkoutForm.querySelector(`input[name="fulfillment_type"][value="${fulfillment}"]`);
+            if (radio) radio.checked = true;
+            updateCheckoutMode();
+        }
+
+        function renderCart(data) {
+            cartState = data;
+            cartStatus.textContent = data.items.length ? '可結帳' : '空購物車';
+            cartList.innerHTML = data.items.length ? data.items.map(cartItemView).join('') : cartEmptyView();
+            updateSummary(data.summary);
+            if (!checkoutForm.elements.contact_name.value) {
+                fillDefaults(data);
+            }
+        }
+
+        async function loadCart() {
+            cartStatus.textContent = '載入中';
+            try {
+                const resp = await fetch(`${apiBase}/cart.php`, { credentials: 'same-origin' });
+                if (resp.status === 401) {
+                    location.href = '../login.html';
+                    return;
+                }
+                const data = await resp.json();
+                if (!resp.ok || !data.success) throw new Error(data.message || '無法讀取購物車');
+                fillDefaults(data);
+                renderCart(data);
+            } catch (err) {
+                cartStatus.textContent = '載入失敗';
+                cartList.innerHTML = `<div class="empty-state">${escapeHtml(err.message || '無法載入購物車')}</div>`;
+            }
+        }
+
+        async function postCart(payload) {
+            const resp = await fetch(`${apiBase}/cart.php`, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+
+            if (resp.status === 401) {
+                location.href = '../login.html';
+                return null;
+            }
+
+            const data = await resp.json();
+            if (!resp.ok || !data.success) {
+                throw new Error(data.message || '操作失敗');
+            }
+
+            return data;
+        }
+
+        cartList.addEventListener('click', async (event) => {
+            const button = event.target.closest('[data-action]');
+            if (!button) return;
+
+            const action = button.dataset.action;
+            const id = Number(button.dataset.id);
+
+            try {
+                if (action === 'remove') {
+                    const data = await postCart({ action: 'remove', cart_item_id: id });
+                    renderCart(data);
+                }
+
+                if (action === 'inc' || action === 'dec') {
+                    const input = cartList.querySelector(`[data-qty-input][data-id="${id}"]`);
+                    const current = Number(input.value || 1);
+                    const next = action === 'inc' ? current + 1 : current - 1;
+                    const data = await postCart({ action: 'update', cart_item_id: id, quantity: next });
+                    renderCart(data);
+                }
+            } catch (err) {
+                alert(err.message || '更新失敗');
+            }
+        });
+
+        cartList.addEventListener('change', async (event) => {
+            const input = event.target.closest('[data-qty-input]');
+            if (!input) return;
+
+            try {
+                const id = Number(input.dataset.id);
+                const quantity = Number(input.value || 1);
+                const data = await postCart({ action: 'update', cart_item_id: id, quantity });
+                renderCart(data);
+            } catch (err) {
+                alert(err.message || '更新失敗');
+                await loadCart();
+            }
+        });
+
+        checkoutForm.addEventListener('change', updateCheckoutMode);
+
+        checkoutForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            try {
+                const formData = new FormData(checkoutForm);
+                const payload = Object.fromEntries(formData.entries());
+                const data = await postCart({ action: 'checkout', ...payload });
+                orderPanel.style.display = 'block';
+                orderResult.innerHTML = `
+                    <strong>訂單已成立</strong><br>
+                    訂單編號：${escapeHtml(data.order.order_no)}<br>
+                    履約方式：${escapeHtml(data.order.fulfillment_type === 'delivery' ? '外送' : '取貨')}<br>
+                    付款方式：${escapeHtml(data.order.payment_method)}<br>
+                    訂單金額：${money(data.order.total)}
+                `;
+                cartStatus.textContent = '已結帳';
+                cartList.innerHTML = cartEmptyView();
+                updateSummary({ item_count: 0, subtotal: '0.00', total: '0.00' });
+                checkoutForm.reset();
+                checkoutForm.elements.payment_method.value = 'cash';
+                checkoutForm.elements.fulfillment_type[0].checked = true;
+                updateCheckoutMode();
+                await loadCart();
+            } catch (err) {
+                alert(err.message || '結帳失敗');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadCart();
+        });
+    </script>
+</body>
+</html>
