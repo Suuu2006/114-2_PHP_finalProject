@@ -237,39 +237,6 @@ CREATE TABLE order_items (
 
 
 
--- TABLE: custom_cakes
---  - id, user_id (FK), order_id (FK nullable), title, size(small/medium/large),
---    flavor, design_description, reference_image_path, pickup_date, pickup_time,
---    status(submitted/confirmed/in_progress/ready/completed/cancelled), price,
---    created_at, updated_at
---  客製蛋糕的表單資料與製作進度追蹤
-
--- CREATE TABLE custom_cakes (
---   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
---   user_id BIGINT UNSIGNED NOT NULL,
---   order_id BIGINT UNSIGNED DEFAULT NULL,
---   title VARCHAR(150) DEFAULT NULL,
---   size ENUM('small', 'medium', 'large') NOT NULL DEFAULT 'medium',
---   flavor VARCHAR(120) DEFAULT NULL,
---   design_description TEXT DEFAULT NULL,
---   reference_image_path VARCHAR(255) DEFAULT NULL,
---   pickup_date DATE DEFAULT NULL,
---   pickup_time TIME DEFAULT NULL,
---   status ENUM('submitted', 'confirmed', 'in_progress', 'ready', 'completed', 'cancelled') NOT NULL DEFAULT 'submitted',
---   price DECIMAL(10,2) NOT NULL DEFAULT 0.00,
---   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
---   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
---   PRIMARY KEY (id),
---   KEY idx_custom_cakes_user_id (user_id),
---   KEY idx_custom_cakes_order_id (order_id),
---   CONSTRAINT fk_custom_cakes_user FOREIGN KEY (user_id) REFERENCES users(id)
---     ON DELETE RESTRICT ON UPDATE CASCADE,
---   CONSTRAINT fk_custom_cakes_order FOREIGN KEY (order_id) REFERENCES orders(id)
---     ON DELETE SET NULL ON UPDATE CASCADE
--- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-
-
 TABLE: payments
  - id, order_id (FK), payment_no, method, amount, status, transaction_ref, paid_at, created_at
  紀錄付款交易與第三方回傳資訊

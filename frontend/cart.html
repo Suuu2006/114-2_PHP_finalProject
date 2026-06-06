@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>甜心小舖 | 購物車與結帳</title>
     <link rel="stylesheet" href="./css/styles.css">
 </head>
+
 <body data-page="cart">
     <header class="topbar">
         <div class="shell topbar-inner">
@@ -17,7 +19,7 @@
                 <a href="./index.html">首頁</a>
                 <a href="./products.html">商品列表</a>
                 <a class="is-active" href="./cart.html">購物車 / 結帳</a>
-                <a href="../login.html">會員登入</a>
+                <a href="login.html">會員登入</a>
                 <a href="register.html">會員註冊</a>
             </nav>
         </div>
@@ -96,8 +98,10 @@
                                 <div class="field" style="margin-bottom: 12px;">
                                     <label>履約方式</label>
                                     <div class="radio-group">
-                                        <label class="radio-pill"><input type="radio" name="fulfillment_type" value="pickup" checked> 到店取貨</label>
-                                        <label class="radio-pill"><input type="radio" name="fulfillment_type" value="delivery"> 外送到府</label>
+                                        <label class="radio-pill"><input type="radio" name="fulfillment_type"
+                                                value="pickup" checked> 到店取貨</label>
+                                        <label class="radio-pill"><input type="radio" name="fulfillment_type"
+                                                value="delivery"> 外送到府</label>
                                     </div>
                                 </div>
 
@@ -265,7 +269,7 @@
             try {
                 const resp = await fetch(`${apiBase}/cart.php`, { credentials: 'same-origin' });
                 if (resp.status === 401) {
-                    location.href = '../login.html';
+                    location.href = 'login.html';
                     return;
                 }
                 const data = await resp.json();
@@ -287,7 +291,7 @@
             });
 
             if (resp.status === 401) {
-                location.href = '../login.html';
+                location.href = 'login.html';
                 return null;
             }
 
@@ -373,4 +377,5 @@
         });
     </script>
 </body>
+
 </html>

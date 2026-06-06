@@ -1,25 +1,88 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>會員註冊</title>
     <link rel="stylesheet" href="css/styles.css">
     <style>
-        .auth-page { min-height: 100vh; display: grid; place-items: center; padding: 32px 16px; }
-        .auth-card { width: min(100%, 520px); background: rgba(255,255,255,0.88); border: 1px solid rgba(110,73,45,0.12); border-radius: 28px; padding: 30px; box-shadow: 0 28px 60px rgba(102,63,32,0.14); backdrop-filter: blur(18px); }
-        .auth-card h1 { margin: 0 0 8px; font-size: 2rem; }
-        .auth-card p { margin: 0 0 20px; color: var(--muted); line-height: 1.8; }
-        .msg { min-height: 1.5em; margin: 0 0 16px; font-weight: 600; }
-        .field { margin-bottom: 14px; }
-        .field label { display: block; font-weight: 700; margin-bottom: 8px; }
-        .field input { width: 100%; border: 1px solid rgba(110,73,45,0.16); border-radius: 16px; padding: 14px 16px; font-size: 1rem; background: rgba(255,255,255,0.95); }
-        .button-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
-        .button-row .button { flex: 1 1 180px; }
-        .hint { margin-top: 16px; color: var(--muted); }
-        .hint a { color: var(--brand-deep); font-weight: 700; }
+        .auth-page {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 32px 16px;
+        }
+
+        .auth-card {
+            width: min(100%, 520px);
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(110, 73, 45, 0.12);
+            border-radius: 28px;
+            padding: 30px;
+            box-shadow: 0 28px 60px rgba(102, 63, 32, 0.14);
+            backdrop-filter: blur(18px);
+        }
+
+        .auth-card h1 {
+            margin: 0 0 8px;
+            font-size: 2rem;
+        }
+
+        .auth-card p {
+            margin: 0 0 20px;
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        .msg {
+            min-height: 1.5em;
+            margin: 0 0 16px;
+            font-weight: 600;
+        }
+
+        .field {
+            margin-bottom: 14px;
+        }
+
+        .field label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .field input {
+            width: 100%;
+            border: 1px solid rgba(110, 73, 45, 0.16);
+            border-radius: 16px;
+            padding: 14px 16px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .button-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+        }
+
+        .button-row .button {
+            flex: 1 1 180px;
+        }
+
+        .hint {
+            margin-top: 16px;
+            color: var(--muted);
+        }
+
+        .hint a {
+            color: var(--brand-deep);
+            font-weight: 700;
+        }
     </style>
 </head>
+
 <body>
     <main class="auth-page">
         <section class="auth-card">
@@ -37,7 +100,8 @@
                 </div>
                 <div class="field">
                     <label for="password">密碼</label>
-                    <input id="password" type="password" name="password" autocomplete="new-password" minlength="6" required>
+                    <input id="password" type="password" name="password" autocomplete="new-password" minlength="6"
+                        required>
                 </div>
                 <div class="field">
                     <label for="email">電子郵件</label>
@@ -45,10 +109,10 @@
                 </div>
                 <div class="button-row">
                     <button class="button primary" type="submit">送出申請</button>
-                    <a class="button secondary" href="../login.html">返回登入</a>
+                    <a class="button secondary" href="login.html">返回登入</a>
                 </div>
             </form>
-            <p class="hint">已有帳號？<a href="../login.html">直接登入</a></p>
+            <p class="hint">已有帳號？<a href="login.html">直接登入</a></p>
         </section>
     </main>
 
@@ -61,7 +125,7 @@
             msg.textContent = '';
 
             try {
-                const response = await fetch('../register_process.php', {
+                const response = await fetch('../api/register.php', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -84,4 +148,5 @@
         });
     </script>
 </body>
+
 </html>

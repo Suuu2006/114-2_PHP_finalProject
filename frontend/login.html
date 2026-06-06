@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登入</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .auth-shell {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 32px 16px;
+        }
+
+        .auth-card {
+            width: min(100%, 520px);
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(110, 73, 45, 0.12);
+            border-radius: 28px;
+            padding: 30px;
+            box-shadow: 0 28px 60px rgba(102, 63, 32, 0.14);
+            backdrop-filter: blur(18px);
+        }
+
+        .auth-card h1 {
+            margin: 0 0 8px;
+            font-size: 2rem;
+        }
+
+        .msg {
+            min-height: 1.5em;
+            margin: 0 0 16px;
+            font-weight: 600;
+        }
+
+        .field {
+            margin-bottom: 14px;
+        }
+
+        .field label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .field input {
+            width: 100%;
+            border: 1px solid rgba(110, 73, 45, 0.16);
+            border-radius: 16px;
+            padding: 14px 16px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .links {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .links a {
+            color: var(--brand-deep);
+            font-weight: 700;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="auth-shell">
+        <div class="auth-card">
+            <h1>登入</h1>
+            <form id="loginForm" action="../api/login.php" method="post">
+                <div class="field">
+                    <label for="identifier">帳號或 Email</label>
+                    <input id="identifier" type="text" name="identifier" autocomplete="username" required>
+                </div>
+                <div class="field">
+                    <label for="password">密碼</label>
+                    <input id="password" type="password" name="password" autocomplete="current-password" required>
+                </div>
+                <button class="button primary" type="submit">登入</button>
+            </form>
+            <div class="links">
+                <a href="register.html">申請帳號</a>
+                <a href="forgot_password.html">忘記密碼</a>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('loginForm');
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(form);
+
+                try {
+                    const res = await fetch('../api/login.php', {
+                        method: 'POST',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: formData
+                    });
+
+                    const data = await res.json();
+                    if (data.success) {
+                        window.location.href = data.redirect || 'index.html';
+                    } else {
+                        alert(data.message || '登入失敗');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert('連線錯誤，請稍後再試。');
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

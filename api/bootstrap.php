@@ -130,7 +130,7 @@ function api_fetch_products(PDO $pdo, array $filters = []): array
         return api_sample_products();
     }
 
-    $productIds = array_map(static fn (array $row): int => (int) $row['id'], $products);
+    $productIds = array_map(static fn(array $row): int => (int) $row['id'], $products);
     $images = api_fetch_product_images($pdo, $productIds);
 
     return array_map(static function (array $row) use ($images): array {

@@ -34,7 +34,7 @@ function renderVerifyMessage(string $title, string $message): void
     <div class='card'>
         <h1>{$safeTitle}</h1>
         <p>{$safeMessage}</p>
-        <a href='login.html'>前往登入</a>
+        <a href='../frontend/login.html'>前往登入</a>
     </div>
 </body>
 </html>";
@@ -58,4 +58,3 @@ $update = $database->prepare('UPDATE users SET verified_at = NOW(), token = NULL
 $update->execute([$user['id']]);
 
 renderVerifyMessage('驗證成功', '您的帳號已完成驗證，現在可以登入使用。');
-?>

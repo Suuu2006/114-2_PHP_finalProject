@@ -194,7 +194,7 @@
                 const msg = document.getElementById('mainReportMsg');
                 msg.textContent = '載入中…';
                 try {
-                    const res = await fetch(`/api/reports.php?action=sales&period=${encodeURIComponent(period)}`);
+                    const res = await fetch(`../api/reports.php?action=sales&period=${encodeURIComponent(period)}`);
                     const j = await res.json();
                     if (!j.success) { msg.textContent = '載入失敗'; return; }
                     const data = j.data || [];
@@ -246,7 +246,7 @@
 
             // 登出
             document.getElementById('btnLogout').addEventListener('click', async () => {
-                try { await fetch('/admin.php?action=logout', { method: 'POST' }); } catch (e) { }
+                try { await fetch('../api/admin.php?action=logout', { method: 'POST' }); } catch (e) { }
                 location.href = 'login.html';
             });
 

@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>甜心小舖 | 首頁</title>
     <link rel="stylesheet" href="./css/styles.css">
 </head>
+
 <body data-page="home">
     <header class="topbar">
         <div class="shell topbar-inner">
@@ -17,7 +19,7 @@
                 <a class="is-active" href="./index.html">首頁</a>
                 <a href="./products.html">商品列表</a>
                 <a href="./cart.html">購物車 / 結帳</a>
-                <a href="../login.html">會員登入</a>
+                <a href="login.html">會員登入</a>
                 <a href="register.html">會員註冊</a>
             </nav>
         </div>
@@ -179,7 +181,7 @@
                 }
 
                 if (bannerArea && Array.isArray(data.banners)) {
-                    bannerArea.innerHTML = data.banners.slice(0,3).map(bannerCard).join('');
+                    bannerArea.innerHTML = data.banners.slice(0, 3).map(bannerCard).join('');
                 }
 
                 if (featuredArea && Array.isArray(data.featuredProducts)) {
@@ -204,4 +206,5 @@
         });
     </script>
 </body>
+
 </html>

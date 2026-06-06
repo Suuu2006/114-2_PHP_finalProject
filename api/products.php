@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/../db_config.php';
+require_once __DIR__ . '/db_config.php';
 
 function api_json(array $payload, int $statusCode = 200): void
 {
@@ -104,7 +104,7 @@ function api_fetch_products(PDO $pdo, array $filters = []): array
         return api_sample_products();
     }
 
-    $productIds = array_map(static fn (array $row): int => (int) $row['id'], $products);
+    $productIds = array_map(static fn(array $row): int => (int) $row['id'], $products);
     $images = api_fetch_product_images($pdo, $productIds);
 
     return array_map(static function (array $row) use ($images): array {
@@ -114,13 +114,8 @@ function api_fetch_products(PDO $pdo, array $filters = []): array
     }, $products);
 }
 
-$database = null;
-
-try {
-    $database = new PDO("mysql:host=$host;dbname=$db;charset=$charset", $user, $db_password);
-    $database->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $database->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-} catch (PDOException $e) {
+$database = $pdo ?? null;
+if (!$database) {
     api_json(['message' => '資料庫尚未連線'], 500);
 }
 

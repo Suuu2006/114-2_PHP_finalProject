@@ -3,7 +3,7 @@
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-require_once __DIR__ . '/vendor/autoload.php';
+require_once __DIR__ . '/../vendor/autoload.php';
 
 function buildAppUrl(string $path = ''): string
 {
@@ -92,4 +92,3 @@ function sendResetPasswordMail(string $email, string $username, string $token): 
         "您好，{$username}\n請開啟下方連結重設密碼：\n{$resetLink}\n若您未提出申請，請忽略此信件。"
     );
 }
-?>

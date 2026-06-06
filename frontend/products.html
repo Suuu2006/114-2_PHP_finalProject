@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>甜心小舖 | 商品列表</title>
     <link rel="stylesheet" href="./css/styles.css">
 </head>
+
 <body data-page="products">
     <header class="topbar">
         <div class="shell topbar-inner">
@@ -17,7 +19,7 @@
                 <a href="./index.html">首頁</a>
                 <a class="is-active" href="./products.html">商品列表</a>
                 <a href="./cart.html">購物車 / 結帳</a>
-                <a href="../login.html">會員登入</a>
+                <a href="login.html">會員登入</a>
                 <a href="register.html">會員註冊</a>
             </nav>
         </div>
@@ -147,7 +149,7 @@
                     });
 
                     if (resp.status === 401) {
-                        location.href = '../login.html';
+                        location.href = 'login.html';
                         return;
                     }
 
@@ -168,4 +170,5 @@
         });
     </script>
 </body>
+
 </html>

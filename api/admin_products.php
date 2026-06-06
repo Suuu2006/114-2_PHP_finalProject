@@ -10,7 +10,8 @@ header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/db_config.php';
 
-function json_out($data, $code = 200) {
+function json_out($data, $code = 200)
+{
     http_response_code($code);
     echo json_encode($data, JSON_UNESCAPED_UNICODE);
     exit;
@@ -32,12 +33,14 @@ $uploadDir = rtrim(realpath(__DIR__), '/\\') . DIRECTORY_SEPARATOR . 'uploads' .
 if (!is_dir($uploadDir)) @mkdir($uploadDir, 0755, true);
 
 // 安全產生檔名的 helper（完全不使用原始檔名）
-function safe_filename(string $ext): string {
+function safe_filename(string $ext): string
+{
     return time() . '_' . bin2hex(random_bytes(8)) . '.' . $ext;
 }
 
 // 處理單一上傳檔案，回傳寫入 DB 的相對路徑，失敗回傳 null
-function handle_upload(string $tmp, string $uploadDir, string $uploadUrl): ?string {
+function handle_upload(string $tmp, string $uploadDir, string $uploadUrl): ?string
+{
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
     $mime  = finfo_file($finfo, $tmp);
     finfo_close($finfo);
@@ -59,7 +62,7 @@ function handle_upload(string $tmp, string $uploadDir, string $uploadUrl): ?stri
 try {
     // ── list ──────────────────────────────────────────────────────────
     if ($action === 'list') {
-        $stmt = $pdo->query("
+        $stmt = $pdo->query(" 
             SELECT p.id, p.name, p.description, p.price, p.stock, p.status, p.is_featured, p.created_at,
                    pi.image_path
             FROM products p
@@ -188,7 +191,6 @@ try {
     }
 
     json_out(['success' => false, 'message' => 'unknown_action'], 400);
-
 } catch (Throwable $e) {
     error_log("[admin_products.php] " . $e->getMessage() . "\n" . $e->getTraceAsString());
     json_out(['success' => false, 'message' => 'server_error', 'error' => $e->getMessage()], 500);
