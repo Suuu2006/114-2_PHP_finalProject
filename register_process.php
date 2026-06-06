@@ -10,17 +10,43 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-$name     = trim($_POST['name']     ?? '');
-$username = trim($_POST['username'] ?? '');
-$password =       $_POST['password'] ?? '';
-$email    = trim($_POST['email']    ?? '');
+// 判斷是否為 API 呼叫（期待 JSON 回應）
+$acceptHeader = $_SERVER['HTTP_ACCEPT'] ?? '';
+$xRequested  = $_SERVER['HTTP_X_REQUESTED_WITH'] ?? '';
+$contentType = $_SERVER['CONTENT_TYPE'] ?? '';
+$wantsJson = (strpos($acceptHeader, 'application/json') !== false)
+    || (strtolower($xRequested) === 'xmlhttprequest')
+    || (stripos($contentType, 'application/json') !== false);
+
+// 解析輸入資料（支援 form-data 與 raw JSON）
+if (stripos($contentType, 'application/json') !== false) {
+    $raw = file_get_contents('php://input');
+    $data = json_decode($raw, true) ?: [];
+} else {
+    $data = $_POST;
+}
+
+$name     = trim($data['name']     ?? '');
+$username = trim($data['username'] ?? '');
+$password =       $data['password'] ?? '';
+$email    = trim($data['email']    ?? '');
 
 // 基本驗證
 if (!$name || !$username || !$password || !$email) {
+    if ($wantsJson) {
+        header('Content-Type: application/json');
+        echo json_encode(['success' => false, 'error' => '請填寫所有欄位']);
+        exit;
+    }
     header('Location: register.php?error=' . urlencode('請填寫所有欄位'));
     exit;
 }
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    if ($wantsJson) {
+        header('Content-Type: application/json');
+        echo json_encode(['success' => false, 'error' => '電子郵件格式不正確']);
+        exit;
+    }
     header('Location: register.php?error=' . urlencode('電子郵件格式不正確'));
     exit;
 }
@@ -31,6 +57,11 @@ $stmt->bind_param('ss', $username, $email);
 $stmt->execute();
 $stmt->store_result();
 if ($stmt->num_rows > 0) {
+    if ($wantsJson) {
+        header('Content-Type: application/json');
+        echo json_encode(['success' => false, 'error' => '帳號或電子郵件已被使用']);
+        exit;
+    }
     header('Location: register.php?error=' . urlencode('帳號或電子郵件已被使用'));
     exit;
 }
@@ -47,7 +78,18 @@ $stmt = $conn->prepare(
 );
 $stmt->bind_param('sssssi', $name, $username, $password_hash, $email, $token, $is_active);
 $stmt->execute();
+$insertOk = ($stmt->affected_rows > 0);
 $stmt->close();
+
+if (!$insertOk) {
+    if ($wantsJson) {
+        header('Content-Type: application/json');
+        echo json_encode(['success' => false, 'error' => '無法建立帳號']);
+        exit;
+    }
+    header('Location: register.php?error=' . urlencode('無法建立帳號'));
+    exit;
+}
 
 // 寄送確認信
 $activation_link = 'http://' . $_SERVER['HTTP_HOST']
@@ -65,11 +107,28 @@ $mail->addAddress($email, $name);
 $mail->Subject = $subject;
 $mail->Body    = $message;
 
-// 注意：實際部署時應使用可靠的郵件服務，並處理可能的寄信失敗
-// 這是一定要修改的部分，否則無法收到啟用信
+// 嘗試寄信
+$mailSent = false;
+try {
+    $mailSent = $mail->send();
+} catch (Exception $e) {
+    $mailSent = false;
+}
+
+if ($wantsJson) {
+    header('Content-Type: application/json');
+    if ($mailSent) {
+        echo json_encode(['success' => true, 'message' => '確認信已寄送', 'email' => $email]);
+    } else {
+        echo json_encode(['success' => true, 'message' => '帳號建立成功，但啟用信寄送失敗，請聯絡管理員', 'email' => $email]);
+    }
+    exit;
+}
+
+// 傳統 HTML 回應（相容舊流程）
 echo '<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8"><title>申請成功</title></head><body>';
 echo '<h2>申請成功</h2>';
-if ($mail->send()) {
+if ($mailSent) {
     echo '<p>確認信已寄送至 <strong>' . htmlspecialchars($email) . '</strong>，請點選信中連結以啟用帳號。</p>';
 } else {
     echo '<p style="color:red;">啟用信寄送失敗，請聯絡管理員。</p>';
