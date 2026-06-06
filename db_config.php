@@ -9,7 +9,6 @@ $charset = 'utf8mb4';
 
 
 $dsn = "mysql:host=$host;dbname=$db;charset=$charset";
-$pdo = null;
 try {
     $pdo = new PDO($dsn, $user, $db_password);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);

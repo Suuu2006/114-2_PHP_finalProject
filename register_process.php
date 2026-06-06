@@ -1,137 +1,77 @@
 <?php
-session_start();
-require 'db.php';
-require 'vendor/autoload.php';
-require 'pmail.inc.php';
 
-// 只接受 POST 請求
+require_once __DIR__ . '/db_config.php';
+require_once __DIR__ . '/auth_helpers.php';
+require_once __DIR__ . '/tosend.php';
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: register.php');
-    exit;
+    auth_json(['success' => false, 'message' => '方法不允許'], 405);
 }
 
-// 判斷是否為 API 呼叫（期待 JSON 回應）
-$acceptHeader = $_SERVER['HTTP_ACCEPT'] ?? '';
-$xRequested  = $_SERVER['HTTP_X_REQUESTED_WITH'] ?? '';
-$contentType = $_SERVER['CONTENT_TYPE'] ?? '';
-$wantsJson = (strpos($acceptHeader, 'application/json') !== false)
-    || (strtolower($xRequested) === 'xmlhttprequest')
-    || (stripos($contentType, 'application/json') !== false);
-
-// 解析輸入資料（支援 form-data 與 raw JSON）
-if (stripos($contentType, 'application/json') !== false) {
-    $raw = file_get_contents('php://input');
-    $data = json_decode($raw, true) ?: [];
-} else {
-    $data = $_POST;
+/** @var PDO $database */
+$database = $pdo;
+if (!($database instanceof PDO)) {
+    auth_json(['success' => false, 'message' => '資料庫未連線'], 500);
 }
 
-$name     = trim($data['name']     ?? '');
-$username = trim($data['username'] ?? '');
-$password =       $data['password'] ?? '';
-$email    = trim($data['email']    ?? '');
+$input = auth_request_data();
+$name = trim((string) ($input['name'] ?? ''));
+$account = trim((string) ($input['account'] ?? $input['username'] ?? ''));
+$email = trim((string) ($input['email'] ?? ''));
+$password = (string) ($input['password'] ?? '');
 
-// 基本驗證
-if (!$name || !$username || !$password || !$email) {
-    if ($wantsJson) {
-        header('Content-Type: application/json');
-        echo json_encode(['success' => false, 'error' => '請填寫所有欄位']);
-        exit;
-    }
-    header('Location: register.php?error=' . urlencode('請填寫所有欄位'));
-    exit;
+if ($name === '' || $account === '' || $email === '' || $password === '') {
+    auth_json(['success' => false, 'message' => '請完整填寫姓名、帳號、密碼與電子郵件'], 422);
 }
+
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    if ($wantsJson) {
-        header('Content-Type: application/json');
-        echo json_encode(['success' => false, 'error' => '電子郵件格式不正確']);
-        exit;
-    }
-    header('Location: register.php?error=' . urlencode('電子郵件格式不正確'));
-    exit;
+    auth_json(['success' => false, 'message' => '電子郵件格式不正確'], 422);
 }
 
-// 確認帳號是否已存在
-$stmt = $conn->prepare('SELECT id FROM musers WHERE username = ? OR email = ?');
-$stmt->bind_param('ss', $username, $email);
-$stmt->execute();
-$stmt->store_result();
-if ($stmt->num_rows > 0) {
-    if ($wantsJson) {
-        header('Content-Type: application/json');
-        echo json_encode(['success' => false, 'error' => '帳號或電子郵件已被使用']);
-        exit;
-    }
-    header('Location: register.php?error=' . urlencode('帳號或電子郵件已被使用'));
-    exit;
-}
-$stmt->close();
-
-// 產生開通碼 (128-bit 隨機 token)
-$token         = bin2hex(random_bytes(16));
-$password_hash = password_hash($password, PASSWORD_DEFAULT);
-$is_active     = 0;
-
-// 寫入資料庫
-$stmt = $conn->prepare(
-    'INSERT INTO musers (name, username, password, email, token, is_active) VALUES (?, ?, ?, ?, ?, ?)'
-);
-$stmt->bind_param('sssssi', $name, $username, $password_hash, $email, $token, $is_active);
-$stmt->execute();
-$insertOk = ($stmt->affected_rows > 0);
-$stmt->close();
-
-if (!$insertOk) {
-    if ($wantsJson) {
-        header('Content-Type: application/json');
-        echo json_encode(['success' => false, 'error' => '無法建立帳號']);
-        exit;
-    }
-    header('Location: register.php?error=' . urlencode('無法建立帳號'));
-    exit;
+if (strlen($password) < 6) {
+    auth_json(['success' => false, 'message' => '密碼長度至少 6 碼'], 422);
 }
 
-// 寄送確認信
-$activation_link = 'http://' . $_SERVER['HTTP_HOST']
-    . dirname($_SERVER['PHP_SELF']) . '/activate.php?token=' . $token;
-
-// $subject = '【作業 6】帳號啟用確認';
-$subject = '=?UTF-8?B?' . base64_encode('【作業 6】帳號啟用確認') . '?=';
-$message = "您好，{$name}，\n\n請點選以下連結以啟用帳號：\n{$activation_link}\n\n此連結僅可使用一次。";
-$headers = "From: winkyzhuang@gmail.com\r\nContent-Type: text/plain; charset=UTF-8";
-
-// 使用 PHPMailer 寄送郵件
-$mail = getmail();
-$mail->setFrom('winkyzhuang@gmail.com', 'H6_mail-a04');
-$mail->addAddress($email, $name);
-$mail->Subject = $subject;
-$mail->Body    = $message;
-
-// 嘗試寄信
-$mailSent = false;
+$checkStmt = $database->prepare('SELECT id FROM users WHERE account = ? OR email = ? LIMIT 1');
 try {
-    $mailSent = $mail->send();
-} catch (Exception $e) {
-    $mailSent = false;
+    $checkStmt->execute([$account, $email]);
+} catch (PDOException $e) {
+    // 回傳友善錯誤給前端，並提示可能的 DB 欄位缺失
+    auth_json([
+        'success' => false,
+        'message' => '伺服器資料庫查詢失敗（請確認 users 資料表欄位是否正確）。',
+        'error' => $e->getMessage(),
+    ], 500);
 }
 
-if ($wantsJson) {
-    header('Content-Type: application/json');
-    if ($mailSent) {
-        echo json_encode(['success' => true, 'message' => '確認信已寄送', 'email' => $email]);
-    } else {
-        echo json_encode(['success' => true, 'message' => '帳號建立成功，但啟用信寄送失敗，請聯絡管理員', 'email' => $email]);
+if ($checkStmt->fetch()) {
+    auth_json(['success' => false, 'message' => '帳號或電子郵件已被使用'], 409);
+}
+
+$passwordHash = password_hash($password, PASSWORD_DEFAULT);
+$verifyToken = bin2hex(random_bytes(32));
+
+try {
+    $database->beginTransaction();
+
+    $insertStmt = $database->prepare('INSERT INTO users (name, account, email, password, status, verified_at, token) VALUES (?, ?, ?, ?, "active", NULL, ?)');
+    $insertStmt->execute([$name, $account, $email, $passwordHash, $verifyToken]);
+
+    if (!sendVerifyMail($email, $name, $verifyToken)) {
+        $database->rollBack();
+        auth_json(['success' => false, 'message' => '驗證信寄送失敗，請稍後再試'], 500);
     }
-    exit;
+
+    $database->commit();
+} catch (Throwable $e) {
+    if ($database->inTransaction()) {
+        $database->rollBack();
+    }
+
+    auth_json(['success' => false, 'message' => '註冊失敗，請稍後再試'], 500);
 }
 
-// 傳統 HTML 回應（相容舊流程）
-echo '<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8"><title>申請成功</title></head><body>';
-echo '<h2>申請成功</h2>';
-if ($mailSent) {
-    echo '<p>確認信已寄送至 <strong>' . htmlspecialchars($email) . '</strong>，請點選信中連結以啟用帳號。</p>';
-} else {
-    echo '<p style="color:red;">啟用信寄送失敗，請聯絡管理員。</p>';
-}
-echo '<p><a href="login.html">前往登入</a></p>';
-echo '</body></html>';
+auth_json([
+    'success' => true,
+    'message' => '註冊成功，請前往信箱完成驗證後再登入。',
+]);
