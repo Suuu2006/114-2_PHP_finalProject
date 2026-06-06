@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>商品管理系統</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding: 20px;
+        }
+        .thumb-img {
+            width: 80px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        /* 讓 Modal 彈出視窗居中 */
+        .modal-custom {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1050;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container" style="max-width: 1000px;">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4>📦 商品上架與管理</h4>
+            <div>
+                <button type="button" class="btn btn-primary btn-sm" onclick="openCreateModal()">＋ 新增商品</button>
+                <a href="admin.html" class="btn btn-secondary btn-sm ms-2">回後台首頁</a>
+            </div>
+        </div>
+
+        <div class="card p-3 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>商品ID</th>
+                            <th>名稱</th>
+                            <th>價格</th>
+                            <th>庫存</th>
+                            <th>狀態</th>
+                            <th>精選商品</th>
+                            <th>建立時間</th>
+                            <th>操作功能</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productTableBody">
+                        <tr>
+                            <td colspan="8" class="text-center text-muted">資料載入中…</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="productModal" class="modal-custom" style="display: none;">
+        <div class="bg-white rounded shadow" style="width: 100%; max-width: 600px; overflow: hidden;">
+            
+            <div class="p-3 bg-light border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="mb-0" id="modalTitle">新增商品</h5>
+                <button type="button" class="btn-close" onclick="closeModal()"></button>
+            </div>
+
+            <form id="productForm">
+                <div class="p-3">
+                    <input type="hidden" name="id" id="form_id">
+
+                    <div class="mb-3">
+                        <label class="form-label small font-weight-bold">商品名稱</label>
+                        <input type="text" name="name" id="form_name" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small">商品描述介紹</label>
+                        <textarea name="description" id="form_description" class="form-control" rows="3"></textarea>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-4">
+                            <label class="form-label small">價格 (元)</label>
+                            <input type="number" name="price" id="form_price" class="form-control" required min="0">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small">庫存量</label>
+                            <input type="number" name="stock" id="form_stock" class="form-control" required min="0">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small">上架狀態</label>
+                            <select name="status" id="form_status" class="form-select">
+                                <option value="active">上架中 (active)</option>
+                                <option value="hidden">隱藏 (hidden)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" name="is_featured" id="form_featured" value="1">
+                        <label class="form-check-label small" for="form_featured">設為首頁精選商品</label>
+                    </div>
+
+                    <hr>
+
+                    <div class="mb-2">
+                        <label class="form-label small text-primary">上傳商品圖片</label>
+                        <input type="file" name="images[]" id="form_images" multiple accept="image/*" class="form-control" onchange="previewSelectedImages()">
+                        
+                        <div id="previewContainer" class="d-flex gap-2 flex-wrap mt-2"></div>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-light border-top text-end">
+                    <button type="button" class="btn btn-sm btn-secondary" onclick="closeModal()">取消</button>
+                    <button type="submit" class="btn btn-sm btn-primary ms-1">儲存資料</button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <script>
+        // 後端 API 的檔案名稱
+        const apiFile = 'admin_products.php';
+        // ==========================================
+        // 1. 讀取商品列表 (撈取資料庫並呈現)
+        // ==========================================
+        async function fetchProductList() {
+            const tableBody = document.getElementById('productTableBody');
+            tableBody.innerHTML = '<tr><td colspan="8" class="text-center text-muted">載入中…</td></tr>';
+
+            try {
+                const response = await fetch(apiFile + '?action=list');
+                const result = await response.json();
+
+                if (result.success === false) {
+                    tableBody.innerHTML = '<tr><td colspan="8" class="text-center text-danger">資料讀取失敗</td></tr>';
+                    return;
+                }
+
+                const products = result.data || [];
+                if (products.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="8" class="text-center text-muted">目前沒有任何商品，請點右上角新增。</td></tr>';
+                    return;
+                }
+
+                // 組合 HTML 字串
+                let htmlRows = '';
+                for (let i = 0; i < products.length; i++) {
+                    const p = products[i];
+                    
+                    // 處理精選商品的標籤
+                    let featuredBadge = '';
+                    if (p.is_featured == 1) {
+                        featuredBadge = '<span class="badge bg-success">精選</span>';
+                    }
+
+                    htmlRows += `
+                        <tr>
+                            <td>${p.id}</td>
+                            <td><strong>${escapeHtml(p.name)}</strong></td>
+                            <td class="text-danger">NT$ ${Number(p.price).toLocaleString()}</td>
+                            <td>${p.stock} 件</td>
+                            <td><span class="badge bg-secondary">${p.status}</span></td>
+                            <td>${featuredBadge}</td>
+                            <td class="small text-muted">${p.created_at}</td>
+                            <td>
+                                <button type="button" class="btn btn-xs btn-outline-secondary btn-sm me-1" onclick="openEditModal(${p.id})">修改</button>
+                                <button type="button" class="btn btn-xs btn-outline-danger btn-sm" onclick="deleteProduct(${p.id})">刪除</button>
+                            </td>
+                        </tr>
+                    `;
+                }
+                tableBody.innerHTML = htmlRows;
+
+            } catch (error) {
+                tableBody.innerHTML = '<tr><td colspan="8" class="text-center text-danger">網路或伺服器發生錯誤！</td></tr>';
+            }
+        }
+
+        // ==========================================
+        // 2. 開啟「新增商品」彈出視窗
+        // ==========================================
+        function openCreateModal() {
+            document.getElementById('modalTitle').textContent = '新增商品';
+            document.getElementById('productForm').reset(); // 清空舊輸入資料
+            document.getElementById('form_id').value = '';  // 清空 ID
+            document.getElementById('previewContainer').innerHTML = ''; // 清空舊預覽圖
+            
+            document.getElementById('productModal').style.display = 'flex'; // 顯示視窗
+        }
+
+        // ==========================================
+        // 3. 開啟「修改商品」彈出視窗
+        // ==========================================
+        async function openEditModal(id) {
+            try {
+                // 向後端請求該 ID 的詳細資料
+                const response = await fetch(apiFile + '?action=get&id=' + id);
+                const result = await response.json();
+
+                if (result.success === false) {
+                    alert('無法讀取該商品資料');
+                    return;
+                }
+
+                const p = result.data;
+                
+                // 將撈到的商品資料塞入表單輸入框內
+                document.getElementById('modalTitle').textContent = '編輯商品 #' + p.id;
+                document.getElementById('form_id').value = p.id;
+                document.getElementById('form_name').value = p.name;
+                document.getElementById('form_description').value = p.description || '';
+                document.getElementById('form_price').value = p.price;
+                document.getElementById('form_stock').value = p.stock;
+                document.getElementById('form_status').value = p.status;
+                
+                // 處理 Checkbox 勾選狀態 (資料庫通常存 1 或 0)
+                document.getElementById('form_featured').checked = (p.is_featured == 1);
+
+                // 載入該商品已經上傳過的舊圖片
+                loadSavedImages(p.id);
+
+                document.getElementById('productModal').style.display = 'flex';
+
+            } catch (error) {
+                alert('伺服器錯誤，無法讀取編輯資料！');
+            }
+        }
+
+        // ==========================================
+        // 4. 載入已經儲存在資料庫的商品舊圖片
+        // ==========================================
+        async function loadSavedImages(productId) {
+            const container = document.getElementById('previewContainer');
+            container.innerHTML = '<span class="text-muted small">圖片載入中…</span>';
+
+            try {
+                const response = await fetch(apiFile + '?action=list_images&product_id=' + productId);
+                const result = await response.json();
+
+                if (result.success && result.data.length > 0) {
+                    let imagesHtml = '';
+                    for (let i = 0; i < result.data.length; i++) {
+                        const img = result.data[i];
+                        imagesHtml += `
+                            <div class="position-relative border p-1 rounded" id="saved_img_box_${img.id}">
+                                <img class="thumb-img" src="${escapeHtml(img.image_path)}">
+                                <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 p-0" 
+                                        style="width:20px; height:20px; line-height:1;" 
+                                        onclick="deleteSavedImage(${img.id})">×</button>
+                            </div>
+                        `;
+                    }
+                    container.innerHTML = imagesHtml;
+                } else {
+                    container.innerHTML = '<span class="text-muted small">此商品目前沒有圖片</span>';
+                }
+            } catch (error) {
+                container.innerHTML = '<span class="text-danger small">圖片載入失敗</span>';
+            }
+        }
+
+        // ==========================================
+        // 5. 刪除已經存在的舊圖片
+        // ==========================================
+        async function deleteSavedImage(imageId) {
+            if (confirm('確定要從資料庫刪除這張圖片嗎？') === false) {
+                return;
+            }
+
+            try {
+                const response = await fetch(apiFile + '?action=delete_image', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: 'id=' + encodeURIComponent(imageId)
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    // 直接從網頁畫面上移除該圖片區塊，不需要重新整理全部
+                    const imgBox = document.getElementById('saved_img_box_' + imageId);
+                    if (imgBox) {
+                        imgBox.remove();
+                    }
+                } else {
+                    alert(result.message || '圖片刪除失敗');
+                }
+            } catch (error) {
+                alert('網路錯誤，無法刪除圖片！');
+            }
+        }
+
+        // ==========================================
+        // 6. 本地新選取圖片的即時預覽功能
+        // ==========================================
+        function previewSelectedImages() {
+            const fileInput = document.getElementById('form_images');
+            const container = document.getElementById('previewContainer');
+            
+            // 注意：這裡只會生成「本次新選取的圖片」預覽，會覆蓋舊顯示，確保畫面乾淨
+            container.innerHTML = ''; 
+
+            const files = fileInput.files;
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                // 產生瀏覽器暫時的圖片網址
+                const tempUrl = URL.createObjectURL(file); 
+                
+                container.innerHTML += `
+                    <div class="border p-1 rounded bg-light">
+                        <img class="thumb-img" src="${tempUrl}">
+                        <div class="text-center text-success small" style="font-size:10px;">新選擇</div>
+                    </div>
+                `;
+            }
+        }
+
+        // ==========================================
+        // 7. 關閉彈出視窗
+        // ==========================================
+        function closeModal() {
+            document.getElementById('productModal').style.display = 'none';
+        }
+
+        // ==========================================
+        // 8. 刪除整個商品
+        // ==========================================
+        async function deleteProduct(id) {
+            if (confirm('⚠️ 警告：確定要刪除這項商品嗎？（此動作無法復原）') === false) {
+                return;
+            }
+
+            try {
+                const response = await fetch(apiFile + '?action=delete&id=' + id, {
+                    method: 'POST'
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('商品已成功刪除！');
+                    fetchProductList(); // 重新整理表格
+                } else {
+                    alert(result.message || '刪除失敗');
+                }
+            } catch (error) {
+                alert('網路錯誤，無法刪除商品！');
+            }
+        }
+
+        // ==========================================
+        // 9. 送出表單 (新增儲存 / 修改更新)
+        // ==========================================
+        document.getElementById('productForm').addEventListener('submit', async function(e) {
+            // 阻止網頁原生跳頁跳轉
+            e.preventDefault(); 
+
+            // 自動將表單內所有的 input、select、以及選取的 file 檔案打包
+            const formData = new FormData(this);
+
+            // 處理 Switch/Checkbox：沒勾選時補傳 0，有勾選傳 1
+            const isFeaturedChecked = document.getElementById('form_featured').checked;
+            formData.set('is_featured', isFeaturedChecked ? '1' : '0');
+
+            // 根據有無 ID 來判斷是走 create 還是 update 流程
+            const id = document.getElementById('form_id').value;
+            let actionName = 'create';
+            if (id !== '') {
+                actionName = 'update';
+            }
+
+            try {
+                // 將資料一次性發送給後端 API (包含圖片檔案)
+                const url = apiFile + '?action=' + actionName + (id ? '&id=' + id : '');
+                const response = await fetch(url, {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('資料儲存成功！');
+                    closeModal();       // 關閉視窗
+                    fetchProductList(); // 刷新網頁上的商品列表
+                } else {
+                    alert(result.message || '儲存失敗，請檢查輸入內容');
+                }
+
+            } catch (error) {
+                alert('儲存時發生伺服器連線錯誤！');
+            }
+        });
+
+        // 網頁一打開時，自動執行讀取商品列表
+        window.addEventListener('load', function() {
+            fetchProductList();
+        });
+    </script>
+</body>
+
+</html>
