@@ -33,11 +33,11 @@ function sendMailMessage(string $email, string $name, string $subject, string $b
         $mail->isSMTP();
         $mail->Host = 'smtp.gmail.com';
         $mail->SMTPAuth = true;
-        $mail->Username = 'a0984466998@gmail.com';
-        $mail->Password = 'ktwg edlh chlh sazz';
+        $mail->Username = 'wenxuan91323@gmail.com';
+        $mail->Password = 'qugz sccr qqij mlwk';
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
         $mail->Port = 587;
-        $mail->setFrom('a0984466998@gmail.com', '甜心小舖');
+        $mail->setFrom('wenxuan91323@gmail.com', '甜心小舖');
         $mail->addAddress($email, $name);
         $mail->isHTML(true);
         $mail->CharSet = 'UTF-8';

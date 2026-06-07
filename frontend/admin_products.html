@@ -227,7 +227,7 @@
     <!-- ── Modal ── -->
     <div class="modal fade" id="productModal" tabindex="-1">
         <div class="modal-dialog modal-lg modal-dialog-centered">
-            <form id="productForm" class="modal-content" novalidate>
+            <form id="productForm" class="modal-content" novalidate enctype="multipart/form-data">
                 <div class="modal-header px-4 py-3">
                     <h5 class="modal-title fw-bold" id="modalTitle">新增商品</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -436,7 +436,11 @@
 
             // PHP 的 create/update 會一併處理 images[]，直接送出即可
             try {
-                const j = await fetch(`${API}?action=${action}`, { method: 'POST', body: fd, credentials: 'same-origin' }).then(r => r.json());
+                const j = await fetch(`${API}?action=${action}`, {
+                method: 'POST',
+                body: fd,
+                credentials: 'same-origin'
+            }).then(r => r.json());
                 if (!j.success) { alert(j.message || '儲存失敗'); return; }
                 bsModal.hide();
                 loadProducts();
