@@ -56,7 +56,7 @@ try {
     if ($action === 'list') {
         $stmt = $pdo->query("
             SELECT p.*,
-                   (SELECT image_path FROM product_images
+                    (SELECT image_path FROM product_images
                     WHERE product_id = p.id
                     ORDER BY sort_order, id LIMIT 1) AS image_path
             FROM products p
