@@ -95,7 +95,7 @@ body{background:linear-gradient(160deg,#fffaf4,#fff4e7 60%,#fff9f0);font-family:
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-const API = '/final-a04/api/admin_members.php';
+const API = '../api/admin_members.php';
 const bsModal = new bootstrap.Modal(document.getElementById('memberModal'));
 const esc = s => s == null ? '' : String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = v => 'NT$ ' + Number(v).toLocaleString();

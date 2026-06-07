@@ -108,18 +108,9 @@ function api_fetch_products(PDO $pdo, array $filters = []): array
     $images = api_fetch_product_images($pdo, $productIds);
 
     return array_map(static function (array $row) use ($images): array {
-    $productId = (int) $row['id'];
-    $raw = $images[$productId][0] ?? null;
-    
-    // 補上正確前綴
-    if ($raw !== null) {
-        if (!str_starts_with($raw, '/') && !str_starts_with($raw, 'http')) {
-            $raw = '/final-a04/api/' . ltrim($raw, '/');
-        }
-    }
-    
-    $row['image_path'] = $raw;
-    return $row;
+        $productId = (int) $row['id'];
+        $row['image_path'] = $images[$productId][0] ?? null;
+        return $row;
     }, $products);
 }
 

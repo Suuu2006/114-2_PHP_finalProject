@@ -47,7 +47,7 @@ if (!isset($pdo) || !($pdo instanceof PDO)) {
 }
 
 $action    = $_GET['action'] ?? $_POST['action'] ?? 'list';
-$uploadUrl = '/final-a04/api/uploads/products/';
+$uploadUrl = '../api/uploads/products/';
 $uploadDir = __DIR__ . '/uploads/products/';
 if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
 
@@ -122,7 +122,7 @@ try {
         $stmt = $pdo->prepare("SELECT image_path FROM product_images WHERE product_id = ?");
         $stmt->execute([$id]);
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $im) {
-            $abs = __DIR__ . '/' . ltrim(str_replace('/final-a04/api/', '', $im['image_path']), '/');
+            $abs = __DIR__ . '/uploads/products/' . basename((string) $im['image_path']);
             if (is_file($abs)) @unlink($abs);
         }
         $pdo->prepare("DELETE FROM product_images WHERE product_id = ?")->execute([$id]);
@@ -138,7 +138,7 @@ try {
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!$row) json_out(['success' => false, 'message' => 'not_found'], 404);
         $pdo->prepare("DELETE FROM product_images WHERE id = ?")->execute([$imageId]);
-        $abs = __DIR__ . '/' . ltrim(str_replace('/final-a04/api/', '', $row['image_path']), '/');
+        $abs = __DIR__ . '/uploads/products/' . basename((string) $row['image_path']);
         if (is_file($abs)) @unlink($abs);
         json_out(['success' => true]);
     }

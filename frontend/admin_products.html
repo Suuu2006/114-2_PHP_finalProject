@@ -301,7 +301,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        const API = '/final-a04/api/admin_products.php';
+        const API = '../api/admin_products.php';
         const bsModal = new bootstrap.Modal(document.getElementById('productModal'));
         const esc = s => s == null ? '' : String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const money = v => 'NT$ ' + Number(v).toLocaleString();
