@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/../db_config.php';
+require_once __DIR__ . '/db_config.php';
 
 function api_json(array $payload, int $statusCode = 200): void
 {

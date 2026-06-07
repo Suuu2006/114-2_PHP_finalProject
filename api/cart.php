@@ -25,7 +25,7 @@ function api_request_data(): array
 
 function api_get_user(PDO $pdo, int $userId): array
 {
-    $stmt = $pdo->prepare('SELECT id, name, email, phone, address, is_admin, status FROM users WHERE id = ? LIMIT 1');
+    $stmt = $pdo->prepare('SELECT id, name, email, phone, is_admin, status FROM users WHERE id = ? LIMIT 1');
     $stmt->execute([$userId]);
     $user = $stmt->fetch();
 
@@ -120,7 +120,7 @@ function api_response_payload(PDO $pdo, int $userId): array
             'name' => $user['name'],
             'email' => $user['email'],
             'phone' => $user['phone'],
-            'address' => $user['address'],
+            'address' => $user['address'] ?? '',
         ],
         'cart' => [
             'id' => (int) $cart['id'],
@@ -429,42 +429,47 @@ function api_action_checkout(PDO $pdo, int $userId, array $data): array
     ];
 }
 
-$userId = api_require_login();
+try {
+    $userId = api_require_login();
 
-$database = $pdo;
+    $database = $pdo;
 
-if (!($database instanceof PDO)) {
-    api_json(['success' => false, 'message' => '資料庫尚未連線'], 500);
-}
+    if (!($database instanceof PDO)) {
+        api_json(['success' => false, 'message' => '資料庫尚未連線'], 500);
+    }
 
-/** @var PDO $database */
+    /** @var PDO $database */
 
-if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    api_json(api_response_payload($database, $userId));
-}
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        api_json(api_response_payload($database, $userId));
+    }
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    api_json(['success' => false, 'message' => '不支援的請求方法'], 405);
-}
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        api_json(['success' => false, 'message' => '不支援的請求方法'], 405);
+    }
 
-$data = api_request_data();
-$action = strtolower(trim((string) ($data['action'] ?? '')));
+    $data = api_request_data();
+    $action = strtolower(trim((string) ($data['action'] ?? '')));
 
-if ($action === '' && isset($data['product_id'])) {
-    $action = 'add';
-}
+    if ($action === '' && isset($data['product_id'])) {
+        $action = 'add';
+    }
 
-switch ($action) {
-    case 'add':
-        api_json(api_action_add($database, $userId, $data));
-    case 'update':
-        api_json(api_action_update($database, $userId, $data));
-    case 'remove':
-        api_json(api_action_remove($database, $userId, $data));
-    case 'clear':
-        api_json(api_action_clear($database, $userId));
-    case 'checkout':
-        api_json(api_action_checkout($database, $userId, $data));
-    default:
-        api_json(['success' => false, 'message' => '請提供正確操作 action'], 422);
+    switch ($action) {
+        case 'add':
+            api_json(api_action_add($database, $userId, $data));
+        case 'update':
+            api_json(api_action_update($database, $userId, $data));
+        case 'remove':
+            api_json(api_action_remove($database, $userId, $data));
+        case 'clear':
+            api_json(api_action_clear($database, $userId));
+        case 'checkout':
+            api_json(api_action_checkout($database, $userId, $data));
+        default:
+            api_json(['success' => false, 'message' => '請提供正確操作 action'], 422);
+    }
+} catch (Throwable $e) {
+    error_log('[cart.php] ' . $e->getMessage());
+    api_json(['success' => false, 'message' => 'server_error'], 500);
 }
