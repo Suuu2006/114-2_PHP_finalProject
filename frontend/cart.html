@@ -28,9 +28,9 @@
     <main>
         <section class="page-hero">
             <div class="shell">
-                <div class="eyebrow">前後端分離結帳流程</div>
+                <div class="eyebrow">謝謝您的支持！</div>
                 <h1>購物車與結帳</h1>
-                <p class="meta">先確認商品，再選擇取貨或外送與付款方式，最後由 API 建立訂單。</p>
+                <p class="meta">先確認商品，再選擇取貨或外送與付款方式。</p>
             </div>
         </section>
 
@@ -83,7 +83,7 @@
                                 <span>總計</span>
                                 <strong class="cart-total" id="summaryTotal">NT$0.00</strong>
                             </div>
-                            <p class="cart-note">外送與取貨都使用同一張訂單，只差在履約方式與聯絡地址。</p>
+                            <p class="cart-note">外送請留下您的聯絡地址</p>
                         </div>
 
                         <div class="checkout-panel" style="margin-top: 18px;">
@@ -96,7 +96,7 @@
 
                             <form id="checkoutForm">
                                 <div class="field" style="margin-bottom: 12px;">
-                                    <label>履約方式</label>
+                                    <label>取貨方式</label>
                                     <div class="radio-group">
                                         <label class="radio-pill"><input type="radio" name="fulfillment_type"
                                                 value="pickup" checked> 到店取貨</label>
@@ -152,7 +152,7 @@
     </main>
 
     <footer class="footer">
-        <div class="shell">購物車資料由 <a href="../api/cart.php">API</a> 提供，結帳後會建立訂單與明細。</div>
+        <div class="shell">確定只要這樣嗎～</div>
     </footer>
 
     <script>
@@ -235,7 +235,7 @@
         function updateCheckoutMode() {
             const fulfillment = checkoutForm.querySelector('input[name="fulfillment_type"]:checked')?.value || 'pickup';
             const isDelivery = fulfillment === 'delivery';
-            addressField.style.display = isDelivery ? 'block' : 'none';
+            addressField.style.display = isDelivery ? 'flex' : 'none';
             checkoutHint.textContent = isDelivery
                 ? '目前為外送模式，請填寫地址與完整聯絡資訊。'
                 : '目前為到店取貨模式，若有特殊需求請寫在備註。';
@@ -355,7 +355,7 @@
                 orderResult.innerHTML = `
                     <strong>訂單已成立</strong><br>
                     訂單編號：${escapeHtml(data.order.order_no)}<br>
-                    履約方式：${escapeHtml(data.order.fulfillment_type === 'delivery' ? '外送' : '取貨')}<br>
+                    取貨方式：${escapeHtml(data.order.fulfillment_type === 'delivery' ? '外送' : '取貨')}<br>
                     付款方式：${escapeHtml(data.order.payment_method)}<br>
                     訂單金額：${money(data.order.total)}
                 `;
