@@ -71,7 +71,7 @@
 
         function productCard(product) {
             const image = product.image_path
-                ? `<img src="../${escapeHtml(product.image_path)}" alt="${escapeHtml(product.name)}">`
+                ? `<img src="${escapeHtml(product.image_path)}" alt="${escapeHtml(product.name)}">`
                 : '<div class="product-placeholder">🍰</div>';
 
             return `
