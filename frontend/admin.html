@@ -98,22 +98,28 @@
     <main style="max-width:1180px;margin:0 auto;padding:0 16px 32px">
 
         <div class="row g-3 mb-4">
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-md-3">
                 <div id="btnOrders" class="p-3 module-card h-100 text-center" role="button">
                     <div style="font-size:1.8rem;color:var(--brand)"><i class="bi bi-receipt-cutoff"></i></div>
                     <h6 class="mt-2 mb-1">訂單管理</h6><small class="text-muted">查看/編輯訂單</small>
                 </div>
             </div>
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-md-3">
                 <div id="btnProductsLink" class="p-3 module-card h-100 text-center" role="button">
                     <div style="font-size:1.8rem;color:#198754"><i class="bi bi-box-seam"></i></div>
                     <h6 class="mt-2 mb-1">商品管理</h6>
                 </div>
             </div>
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-md-3">
                 <div id="btnUsersLink" class="p-3 module-card h-100 text-center" role="button">
                     <div style="font-size:1.8rem;color:#e67e22"><i class="bi bi-people"></i></div>
                     <h6 class="mt-2 mb-1">會員管理</h6>
+                </div>
+            </div>
+            <div class="col-12 col-md-3">
+                <div id="btnBannersLink" class="p-3 module-card h-100 text-center" role="button">
+                    <div style="font-size:1.8rem;color:#0d6efd"><i class="bi bi-images"></i></div>
+                    <h6 class="mt-2 mb-1">Banner 管理</h6>
                 </div>
             </div>
         </div>
@@ -243,6 +249,7 @@
             document.getElementById('btnOrders').addEventListener('click', () => { location.href = 'admin_orders.html'; });
             document.getElementById('btnProductsLink').addEventListener('click', () => { location.href = 'admin_products.html'; });
             document.getElementById('btnUsersLink').addEventListener('click', () => { location.href = 'admin_members.html'; });
+            document.getElementById('btnBannersLink').addEventListener('click', () => { location.href = 'admin_banners.html'; });
 
             // 登出
             document.getElementById('btnLogout').addEventListener('click', async () => {
