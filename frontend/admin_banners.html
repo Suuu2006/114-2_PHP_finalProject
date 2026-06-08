@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Banner 管理</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --brand: #d96b3b;
+            --brand-deep: #b84c22;
+        }
+
+        body {
+            background: linear-gradient(160deg, #fffaf4, #fff4e7 60%, #fff9f0);
+            min-height: 100vh;
+            font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+        }
+
+        .navbar {
+            background: rgba(255, 248, 239, .92);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(110, 73, 45, .1);
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--brand), var(--brand-deep));
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-weight: 800;
+        }
+
+        .btn-brand {
+            background: linear-gradient(135deg, var(--brand), var(--brand-deep));
+            color: #fff;
+            border-radius: 999px;
+            border: 0;
+            font-weight: 700;
+        }
+
+        .btn-brand:hover {
+            color: #fff;
+            filter: brightness(1.06);
+        }
+
+        .banner-card {
+            border: 1px solid rgba(110, 73, 45, .12);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .92);
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .banner-img {
+            width: 100%;
+            aspect-ratio: 16/7;
+            object-fit: cover;
+            background: #f3f3f3;
+        }
+
+        .empty-state {
+            border: 1.5px dashed rgba(110, 73, 45, .2);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, .7);
+            color: #7a6658;
+        }
+
+        .modal-content {
+            border-radius: 20px;
+            border: 0;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, .18);
+        }
+
+        .form-control:focus {
+            border-color: var(--brand);
+            box-shadow: 0 0 0 3px rgba(217, 107, 59, .15);
+        }
+
+        .preview {
+            width: 100%;
+            max-height: 220px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 1px solid rgba(110, 73, 45, .15);
+            background: #fff;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar sticky-top px-3 py-2">
+        <div class="container-fluid" style="max-width:1180px;margin:auto;">
+            <div class="d-flex align-items-center gap-2">
+                <div class="brand-mark">D</div>
+                <span class="navbar-brand mb-0 h5 fw-bold" style="color:#2f241d">Banner 管理</span>
+            </div>
+            <a href="admin.html" class="btn btn-sm btn-outline-secondary" style="border-radius:999px;">
+                <i class="bi bi-arrow-left me-1"></i>回後台首頁
+            </a>
+        </div>
+    </nav>
+
+    <main style="max-width:1180px;margin:auto;padding:24px 16px;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <h4 class="fw-bold mb-0">Banner 列表</h4>
+                <p class="text-muted small mb-0" id="bannerCount">載入中…</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button id="btnNew" class="btn btn-sm btn-brand px-4"><i class="bi bi-plus-lg me-1"></i>新增 Banner</button>
+                <button id="btnReload" class="btn btn-sm btn-outline-secondary" style="border-radius:999px;"><i
+                        class="bi bi-arrow-clockwise"></i></button>
+            </div>
+        </div>
+
+        <div id="bannerGrid" class="row g-3"></div>
+    </main>
+
+    <div class="modal fade" id="bannerModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <form id="bannerForm" class="modal-content" novalidate enctype="multipart/form-data">
+                <div class="modal-header px-4 py-3">
+                    <h5 class="modal-title fw-bold" id="modalTitle">新增 Banner</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body px-4 py-3">
+                    <input type="hidden" id="form_id" name="id">
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">標題 *</label>
+                        <input id="form_title" name="title" class="form-control" required placeholder="例：端午節限定滿額折扣">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">導向連結</label>
+                        <input id="form_link_url" name="link_url" class="form-control" placeholder="https://example.com/promo">
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold text-muted">排序</label>
+                            <input id="form_sort_order" name="sort_order" type="number" class="form-control" value="0">
+                        </div>
+                        <div class="col-6 d-flex align-items-end pb-1">
+                            <div class="form-check form-switch">
+                                <input id="form_is_active" name="is_active" type="checkbox" class="form-check-input" value="1" checked>
+                                <label class="form-check-label small fw-semibold text-muted" for="form_is_active">啟用</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold text-muted">Banner 圖片（新增必填）</label>
+                        <input id="form_image" name="image" type="file" accept="image/*" class="form-control mb-2">
+                        <img id="imgPreview" class="preview d-none" alt="banner preview">
+                        <p class="text-muted small mt-2 mb-0">建議比例 16:7，圖片會儲存到 api/uploads/banners/</p>
+                    </div>
+                </div>
+                <div class="modal-footer px-4 py-3">
+                    <button type="button" class="btn btn-sm btn-light px-4" data-bs-dismiss="modal" style="border-radius:999px;">取消</button>
+                    <button type="submit" class="btn btn-sm btn-brand px-4">儲存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API = '../api/admin_banners.php';
+        const bsModal = new bootstrap.Modal(document.getElementById('bannerModal'));
+        const esc = s => s == null ? '' : String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        function resetForm() {
+            document.getElementById('bannerForm').reset();
+            document.getElementById('form_id').value = '';
+            document.getElementById('form_sort_order').value = 0;
+            document.getElementById('form_is_active').checked = true;
+            const img = document.getElementById('imgPreview');
+            img.src = '';
+            img.classList.add('d-none');
+            document.getElementById('modalTitle').textContent = '新增 Banner';
+        }
+
+        function setPreview(src) {
+            const img = document.getElementById('imgPreview');
+            if (!src) {
+                img.src = '';
+                img.classList.add('d-none');
+                return;
+            }
+            img.src = src;
+            img.classList.remove('d-none');
+        }
+
+        async function loadBanners() {
+            const grid = document.getElementById('bannerGrid');
+            const countEl = document.getElementById('bannerCount');
+            grid.innerHTML = `<div class="col-12 text-center text-muted py-5"><i class="bi bi-hourglass-split me-2"></i>載入中…</div>`;
+
+            try {
+                const j = await fetch(API + '?action=list', { credentials: 'same-origin' }).then(r => r.json());
+                if (!j.success) throw 0;
+                const rows = j.data || [];
+
+                countEl.textContent = rows.length ? `共 ${rows.length} 筆 Banner` : '目前沒有 Banner';
+                if (!rows.length) {
+                    grid.innerHTML = `<div class="col-12"><div class="empty-state py-5 text-center"><i class="bi bi-images d-block mb-2" style="font-size:2.8rem;opacity:.4"></i>目前沒有 Banner</div></div>`;
+                    return;
+                }
+
+                grid.innerHTML = rows.map(row => `
+                    <div class="col-12 col-md-6">
+                        <div class="banner-card">
+                            <img class="banner-img" src="${esc(row.image_path)}" alt="${esc(row.title)}">
+                            <div class="p-3">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <div>
+                                        <h6 class="mb-1 fw-bold">${esc(row.title)}</h6>
+                                        <div class="small text-muted">排序: ${Number(row.sort_order) || 0}</div>
+                                        <div class="small text-muted text-truncate">${esc(row.link_url || '未設定連結')}</div>
+                                    </div>
+                                    <span class="badge rounded-pill ${Number(row.is_active) === 1 ? 'text-bg-success' : 'text-bg-secondary'}">${Number(row.is_active) === 1 ? '啟用' : '停用'}</span>
+                                </div>
+                                <div class="d-flex justify-content-end gap-2 mt-3">
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="openEdit(${row.id})"><i class="bi bi-pencil"></i> 編輯</button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteBanner(${row.id})"><i class="bi bi-trash"></i> 刪除</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                grid.innerHTML = `<div class="col-12 text-center text-danger py-5"><i class="bi bi-exclamation-circle me-2"></i>讀取失敗</div>`;
+            }
+        }
+
+        window.openEdit = async function (id) {
+            try {
+                const j = await fetch(API + `?action=get&id=${id}`, { credentials: 'same-origin' }).then(r => r.json());
+                if (!j.success || !j.data) {
+                    alert('讀取資料失敗');
+                    return;
+                }
+                const row = j.data;
+                document.getElementById('modalTitle').textContent = '編輯 Banner';
+                document.getElementById('form_id').value = row.id || '';
+                document.getElementById('form_title').value = row.title || '';
+                document.getElementById('form_link_url').value = row.link_url || '';
+                document.getElementById('form_sort_order').value = Number(row.sort_order) || 0;
+                document.getElementById('form_is_active').checked = Number(row.is_active) === 1;
+                document.getElementById('form_image').value = '';
+                setPreview(row.image_path || '');
+                bsModal.show();
+            } catch (e) {
+                alert('讀取資料失敗');
+            }
+        };
+
+        window.deleteBanner = async function (id) {
+            if (!confirm('確定要刪除此 Banner？')) return;
+            const fd = new FormData();
+            fd.append('action', 'delete');
+            fd.append('id', id);
+
+            try {
+                const j = await fetch(API, { method: 'POST', credentials: 'same-origin', body: fd }).then(r => r.json());
+                if (!j.success) {
+                    alert('刪除失敗');
+                    return;
+                }
+                loadBanners();
+            } catch (e) {
+                alert('刪除失敗');
+            }
+        };
+
+        document.getElementById('btnNew').addEventListener('click', () => {
+            resetForm();
+            bsModal.show();
+        });
+
+        document.getElementById('btnReload').addEventListener('click', loadBanners);
+
+        document.getElementById('form_image').addEventListener('change', e => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) {
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = evt => setPreview(evt.target?.result || '');
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('bannerForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const id = document.getElementById('form_id').value.trim();
+            const title = document.getElementById('form_title').value.trim();
+            if (!title) {
+                alert('請填寫標題');
+                return;
+            }
+
+            const fd = new FormData(e.target);
+            fd.set('action', id ? 'update' : 'create');
+
+            try {
+                const j = await fetch(API, { method: 'POST', credentials: 'same-origin', body: fd }).then(r => r.json());
+                if (!j.success) {
+                    alert('儲存失敗：' + (j.message || 'unknown_error'));
+                    return;
+                }
+                bsModal.hide();
+                loadBanners();
+            } catch (err) {
+                alert('儲存失敗');
+            }
+        });
+
+        loadBanners();
+    </script>
+</body>
+
+</html>
