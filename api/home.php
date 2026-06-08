@@ -142,26 +142,6 @@ $banners = $bannerStmt->fetchAll() ?: api_sample_banners();
 $featuredProducts = array_slice(api_fetch_products($database, ['featured' => true]), 0, 6);
 
 api_json([
-    'site' => [
-        'title' => '甜心小舖',
-        'subtitle' => '現做甜點、生日蛋糕、午後療癒點心，一站式選購。',
-        'actionLabel' => '逛商品',
-        'actionUrl' => '../frontend/products.html',
-    ],
     'banners' => $banners,
     'featuredProducts' => $featuredProducts,
-    'highlights' => [
-        [
-            'title' => '每日現做',
-            'description' => '當日製作、保留最佳口感與香氣。',
-        ],
-        [
-            'title' => '可視化庫存',
-            'description' => '前台即時顯示庫存與熱門商品。',
-        ],
-        [
-            'title' => '前後端分離',
-            'description' => '前端以 API 取資料，方便後續擴充。',
-        ],
-    ],
 ]);

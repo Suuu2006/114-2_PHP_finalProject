@@ -261,31 +261,31 @@ CREATE TABLE payments (
 
 
 
-TABLE: reviews
- - id, user_id (FK), product_id (FK), order_id (FK nullable), rating, comment, status(visible/hidden), created_at
-顧客對商品或產品的評價
+-- TABLE: reviews
+--  - id, user_id (FK), product_id (FK), order_id (FK nullable), rating, comment, status(visible/hidden), created_at
+-- 顧客對商品或產品的評價
 
-CREATE TABLE reviews (
-  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  user_id BIGINT UNSIGNED NOT NULL,
-  product_id BIGINT UNSIGNED NOT NULL,
-  order_id BIGINT UNSIGNED DEFAULT NULL,
-  rating TINYINT UNSIGNED NOT NULL,
-  comment TEXT DEFAULT NULL,
-  status ENUM('visible', 'hidden') NOT NULL DEFAULT 'visible',
-  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  KEY idx_reviews_user_id (user_id),
-  KEY idx_reviews_product_id (product_id),
-  KEY idx_reviews_order_id (order_id),
-  CONSTRAINT fk_reviews_user FOREIGN KEY (user_id) REFERENCES users(id)
-    ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT fk_reviews_product FOREIGN KEY (product_id) REFERENCES products(id)
-    ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT fk_reviews_order FOREIGN KEY (order_id) REFERENCES orders(id)
-    ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- CREATE TABLE reviews (
+--   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+--   user_id BIGINT UNSIGNED NOT NULL,
+--   product_id BIGINT UNSIGNED NOT NULL,
+--   order_id BIGINT UNSIGNED DEFAULT NULL,
+--   rating TINYINT UNSIGNED NOT NULL,
+--   comment TEXT DEFAULT NULL,
+--   status ENUM('visible', 'hidden') NOT NULL DEFAULT 'visible',
+--   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+--   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+--   PRIMARY KEY (id),
+--   KEY idx_reviews_user_id (user_id),
+--   KEY idx_reviews_product_id (product_id),
+--   KEY idx_reviews_order_id (order_id),
+--   CONSTRAINT fk_reviews_user FOREIGN KEY (user_id) REFERENCES users(id)
+--     ON DELETE CASCADE ON UPDATE CASCADE,
+--   CONSTRAINT fk_reviews_product FOREIGN KEY (product_id) REFERENCES products(id)
+--     ON DELETE CASCADE ON UPDATE CASCADE,
+--   CONSTRAINT fk_reviews_order FOREIGN KEY (order_id) REFERENCES orders(id)
+--     ON DELETE SET NULL ON UPDATE CASCADE
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 

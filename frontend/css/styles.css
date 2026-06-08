@@ -5,7 +5,7 @@
     --surface: rgba(255, 255, 255, 0.82);
     --surface-strong: #ffffff;
     --text: #2f241d;
-    --muted: #7a6658;
+    --muted: #342c26;
     --brand: #d96b3b;
     --brand-deep: #b84c22;
     --brand-soft: #ffd3b0;
@@ -22,14 +22,41 @@ html {
 }
 
 body {
-    margin: 0;
     min-height: 100vh;
-    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-    color: var(--text);
+    margin: 0;
+    position: relative; /* 讓 ::before 能定位 */
+
     background:
-        radial-gradient(circle at top left, rgba(255, 219, 189, 0.9), transparent 32%),
-        radial-gradient(circle at top right, rgba(255, 205, 165, 0.72), transparent 28%),
+        radial-gradient(circle at top left, rgba(255, 219, 189, 0.4), transparent 32%),
+        radial-gradient(circle at top right, rgba(255, 205, 165, 0.4), transparent 28%),
         linear-gradient(180deg, #fffaf4 0%, #fff4e7 42%, #fff9f0 100%);
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 80vh;
+    background: url("../image/background.jpg") center top / cover no-repeat;
+    -webkit-mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
+    mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
+    z-index: -1;
+}
+
+.footer {
+    background: rgba(175, 130, 66, 0.82);
+    border-top: 1px solid rgba(110, 73, 45, 0.08); /* header 是 border-bottom，footer 改成 border-top */
+    backdrop-filter: blur(20px);
+}
+
+.footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px 0;
 }
 
 a {

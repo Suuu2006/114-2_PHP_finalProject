@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>甜心小舖 | 首頁</title>
     <link rel="stylesheet" href="./css/styles.css">
+    <!-- <link rel="icon" href="./favicon.ico"> -->
 </head>
 
 <body data-page="home">
@@ -30,10 +31,10 @@
             <div class="shell hero-grid">
                 <div class="hero-copy">
                     <div class="eyebrow">歡迎光臨</div>
-                    <h1 data-home-title>甜心小舖</h1>
-                    <p data-home-subtitle>現做甜點、生日蛋糕、午後療癒點心，一站式選購。</p>
+                    <h1>甜心小舖</h1>
+                    <p>現做甜點、生日蛋糕、午後療癒點心，一站式選購</p>
                     <div class="hero-actions">
-                        <a class="button primary" data-home-action href="./products.html">逛商品</a>
+                        <a class="button primary" href="./products.html">逛商品</a>
                         <a class="button secondary" href="#featured">看推薦商品</a>
                     </div>
 
@@ -43,8 +44,8 @@
                             <span>親民價格滿足您的需求</span>
                         </div>
                         <div class="metric">
-                            <strong>100%</strong>
-                            <span>100%使用天然原物料</span>
+                            <strong>🍰</strong>
+                            <span>當日製作，保留最佳口感</span>
                         </div>
                         <div class="metric">
                             <strong>🚚</strong>
@@ -69,13 +70,21 @@
                 <div class="section-head">
                     <div>
                         <h2>店鋪特色</h2>
-                        <p>採用純手工及天然原物料製作，兼顧美味與健康。</p>
+                        <p>採用純手工及天然原物料當日製作，兼顧美味與健康</p>
                     </div>
                 </div>
-                <div class="feature-grid" data-highlights>
+                <div class="feature-grid">
                     <article class="feature-card">
-                        <h3>每日現做</h3>
-                        <p>當日製作、保留最佳口感與香氣。</p>
+                        <h3>甜點的溫度</h3>
+                        <p>享受甜點和背後的故事，體會當中的感動。</p>
+                    </article>
+                    <article class="feature-card">
+                        <h3>可視化庫存</h3>
+                        <p>即時更新庫存資訊，讓您清楚了解商品狀態。</p>
+                    </article>
+                    <article class="feature-card">
+                        <h3>匠人精神</h3>
+                        <p>堅持使用天然原物料，用心製作每一份甜點。</p>
                     </article>
                 </div>
             </div>
@@ -86,7 +95,7 @@
                 <div class="section-head">
                     <div>
                         <h2>推薦商品</h2>
-                        <p>精選商品，不容錯過。</p>
+                        <p>精選商品，不容錯過</p>
                     </div>
                     <a class="button secondary" href="./products.html">前往完整列表</a>
                 </div>
@@ -166,7 +175,6 @@
             const actionLink = document.querySelector('[data-home-action]');
             const bannerArea = document.querySelector('[data-banners]');
             const featuredArea = document.querySelector('[data-featured]');
-            const highlightArea = document.querySelector('[data-highlights]');
 
             try {
                 const resp = await fetch(`${apiBase}/home.php`);
@@ -186,15 +194,6 @@
 
                 if (featuredArea && Array.isArray(data.featuredProducts)) {
                     featuredArea.innerHTML = data.featuredProducts.map(productCard).join('');
-                }
-
-                if (highlightArea && Array.isArray(data.highlights)) {
-                    highlightArea.innerHTML = data.highlights.map(item => `
-                        <article class="feature-card fade-in">
-                            <h3>${escapeHtml(item.title)}</h3>
-                            <p>${escapeHtml(item.description)}</p>
-                        </article>
-                    `).join('');
                 }
             } catch (err) {
                 console.error(err);
