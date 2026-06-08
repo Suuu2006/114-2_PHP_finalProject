@@ -195,7 +195,7 @@
 
         function cartItemView(item) {
             const image = item.image_path
-                ? `<img src="../${escapeHtml(item.image_path)}" alt="${escapeHtml(item.name)}">`
+                ? `<img src="${escapeHtml(item.image_path)}" alt="${escapeHtml(item.name)}">`
                 : '<div class="product-placeholder">🍰</div>';
 
             return `
