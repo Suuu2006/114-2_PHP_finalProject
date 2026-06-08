@@ -46,7 +46,7 @@ body::before {
 }
 
 .footer {
-    background: rgba(175, 130, 66, 0.82);
+    background: rgba(245, 216, 176, 0.82);
     border-top: 1px solid rgba(110, 73, 45, 0.08); /* header 是 border-bottom，footer 改成 border-top */
     backdrop-filter: blur(20px);
 }
