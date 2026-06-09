@@ -82,5 +82,78 @@ json_out([
     'user' => $user
 ]);
 
+$action = $_GET['action'] ?? $_POST['action'] ?? null;
 
+// ── 銷售統計 ──────────────────────────────────────────
+if ($action === 'sales') {
+
+    // 權限驗證
+    if (empty($_SESSION['user_id']) || empty($_SESSION['is_admin'])) {
+        json_out(['success' => false, 'message' => 'unauthorized']);
+    }
+
+    if (!isset($pdo) || !($pdo instanceof PDO)) {
+        json_out(['success' => false, 'message' => 'db_missing']);
+    }
+
+    $period = $_GET['period'] ?? 'monthly';
+    if (!in_array($period, ['daily', 'weekly', 'monthly'], true)) {
+        $period = 'monthly';
+    }
+
+    // 依週期組 SQL
+    // 只統計已付款且非取消的訂單，避免虛灌數字
+    $base_where = "WHERE order_status != 'cancelled'
+                    AND payment_status = 'paid'";
+
+    if ($period === 'monthly') {
+        $sql = "SELECT DATE_FORMAT(created_at, '%Y-%m') AS label,
+                    SUM(total) AS total,
+                    COUNT(*) AS order_count
+                FROM orders
+                $base_where
+                AND created_at >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH)
+                GROUP BY label
+                ORDER BY label";
+
+    } elseif ($period === 'weekly') {
+        $sql = "SELECT CONCAT(YEAR(created_at), '-W',
+                    LPAD(WEEK(created_at, 1), 2, '0')) AS label,
+                    SUM(total) AS total,
+                    COUNT(*) AS order_count
+                FROM orders
+                $base_where
+                AND created_at >= DATE_SUB(CURDATE(), INTERVAL 12 WEEK)
+                GROUP BY YEAR(created_at), WEEK(created_at, 1)
+                ORDER BY YEAR(created_at), WEEK(created_at, 1)";
+
+    } else { // daily
+        $sql = "SELECT DATE(created_at) AS label,
+                    SUM(total) AS total,
+                    COUNT(*) AS order_count
+                FROM orders
+                $base_where
+                AND created_at >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+                GROUP BY label
+                ORDER BY label";
+    }
+
+    try {
+        $stmt = $pdo->query($sql);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $out  = array_map(fn($r) => [
+            'label'       => $r['label'],
+            'total'       => (float) $r['total'],
+            'order_count' => (int)   $r['order_count'],
+        ], $rows);
+        json_out(['success' => true, 'data' => $out]);
+
+    } catch (PDOException $e) {
+        json_out(['success' => false, 'message' => 'query_error']);
+    }
+}
+
+json_out(['success' => false, 'message' => 'unknown_action']);
 ?>
+
+
