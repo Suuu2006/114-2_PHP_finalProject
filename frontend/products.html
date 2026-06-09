@@ -57,6 +57,45 @@
     <footer class="footer">
         <div class="shell">沒吃過的都要嘗試看看！</div>
     </footer>
+
+    <!-- ── 商品彈窗 Modal ── -->
+    <div class="pdp-overlay" id="pdpOverlay" role="dialog" aria-modal="true">
+        <div class="pdp-box" id="pdpBox">
+            <button class="pdp-close" id="pdpClose" aria-label="關閉">✕</button>
+
+            <!-- 左：圖片輪播 -->
+            <div class="pdp-gallery" id="pdpGallery">
+                <div class="pdp-slides" id="pdpSlides"></div>
+                <button class="pdp-arrow prev" id="pdpPrev">‹</button>
+                <button class="pdp-arrow next" id="pdpNext">›</button>
+                <div class="pdp-dots" id="pdpDots"></div>
+                <div class="pdp-thumbs" id="pdpThumbs"></div>
+            </div>
+
+            <!-- 右：商品資訊 -->
+            <div class="pdp-info">
+                <h2 class="pdp-name" id="pdpName"></h2>
+                <p class="pdp-desc" id="pdpDesc"></p>
+                <div class="pdp-price-row">
+                    <div class="pdp-price" id="pdpPrice"></div>
+                    <div class="pdp-stock" id="pdpStock"></div>
+                </div>
+                <div class="pdp-qty-row">
+                    <span class="pdp-qty-label">數量</span>
+                    <div class="pdp-qty-ctrl">
+                        <button class="pdp-qty-btn" id="pdpQtyDec" type="button">−</button>
+                        <input class="pdp-qty-input" id="pdpQtyInput" type="number" min="1" value="1">
+                        <button class="pdp-qty-btn" id="pdpQtyInc" type="button">+</button>
+                    </div>
+                </div>
+                <div class="pdp-cta">
+                    <div class="pdp-msg" id="pdpMsg"></div>
+                    <button class="button primary pdp-add-btn" id="pdpAddBtn" type="button">加入購物車</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         const apiBase = '../api';
 
@@ -69,6 +108,7 @@
                 .replaceAll("'", '&#39;');
         }
 
+        // ── 商品卡片 ────────────────────────────────────────────
         function productCard(product) {
             const image = product.image_path
                 ? `<img src="${escapeHtml(product.image_path)}" alt="${escapeHtml(product.name)}">`
@@ -97,6 +137,213 @@
             `;
         }
 
+        // ── Modal 邏輯 ──────────────────────────────────────────
+        let pdpProducts = {};   // { id: productData }
+        let pdpCurrent = null;  // 目前開啟的商品
+        let slideIndex = 0;
+
+        const overlay = document.getElementById('pdpOverlay');
+        const pdpSlides = document.getElementById('pdpSlides');
+        const pdpDots = document.getElementById('pdpDots');
+        const pdpThumbs = document.getElementById('pdpThumbs');
+        const pdpPrev = document.getElementById('pdpPrev');
+        const pdpNext = document.getElementById('pdpNext');
+        const pdpName = document.getElementById('pdpName');
+        const pdpDesc = document.getElementById('pdpDesc');
+        const pdpPrice = document.getElementById('pdpPrice');
+        const pdpStock = document.getElementById('pdpStock');
+        const pdpQtyInput = document.getElementById('pdpQtyInput');
+        const pdpQtyDec = document.getElementById('pdpQtyDec');
+        const pdpQtyInc = document.getElementById('pdpQtyInc');
+        const pdpAddBtn = document.getElementById('pdpAddBtn');
+        const pdpMsg = document.getElementById('pdpMsg');
+
+        function goSlide(n) {
+            // 目前商品如果有多張圖，優先使用 product.images
+            // 如果沒有多圖，就退回單張 imagepath
+            const images = pdpCurrent?.images?.length
+                ? pdpCurrent.images
+                : (pdpCurrent?.imagepath ? [pdpCurrent.imagepath] : []);
+
+            // 把 slideIndex 限制在合法範圍內，避免超出圖片索引
+            slideIndex = Math.max(0, Math.min(n, images.length - 1));
+
+            // 移動輪播容器，讓目前圖片移到可視位置
+            pdpSlides.style.transform = `translateX(-${slideIndex * 100}%)`;
+
+            // 控制上一張按鈕：
+            // 第一張圖時不能再往前
+            pdpPrev.disabled = slideIndex === 0;
+
+            // 控制下一張按鈕：
+            // 最後一張圖時不能再往後
+            pdpNext.disabled = slideIndex === images.length - 1;
+            // 更新圓點狀態，把目前所在圖片的 dot 標成 active
+            pdpDots.querySelectorAll('.pdp-dot').forEach((d, i) => d.classList.toggle('active', i === slideIndex));
+            // 更新縮圖狀態，把目前所在圖片的 thumb 標成 active
+            pdpThumbs.querySelectorAll('.pdp-thumb').forEach((t, i) => t.classList.toggle('active', i === slideIndex));
+        }
+
+        function openModal(product) {
+            // 記住目前開啟的是哪一個商品，後面加入購物車會用到
+            pdpCurrent = product;
+
+            // 每次開啟彈窗都從第一張圖開始
+            slideIndex = 0;
+
+            // 清空提示訊息
+            pdpMsg.textContent = '';
+
+            // 填入商品基本資料
+            pdpName.textContent = product.name || '';
+            pdpDesc.textContent = product.description || '';
+            pdpPrice.textContent = `NT$ ${Number(product.price ?? 0).toLocaleString()}`;
+            pdpStock.textContent = `庫存 ${product.stock ?? 0}`;
+
+            // 設定數量輸入框的最大值與預設值
+            pdpQtyInput.max = product.stock ?? 99;
+            pdpQtyInput.value = 1;
+
+            // 先整理商品圖片：
+            // 有多張圖就用 product.images，
+            // 沒有多圖時就退回單張 imagepath
+            const images = Array.isArray(product.images) && product.images.length
+                ? product.images
+                : (product.imagepath ? [product.imagepath] : []);
+
+            // 判斷是否有兩張以上圖片，決定要不要顯示輪播控制
+            const hasMany = images.length > 1;
+
+            // 生成主圖輪播區塊
+            // 每一張圖都變成一個 slide
+            pdpSlides.innerHTML = images.length
+                ? images.map(src => `
+                    <div class="pdp-slide">
+                        <img src="${escapeHtml(src)}" alt="${escapeHtml(product.name)}" loading="lazy">
+                    </div>
+                `).join('')
+                : `
+                    <div class="pdp-slide">
+                    <div class="pdp-slide-placeholder">🛍️</div>
+                    </div>
+                `;
+
+            // 生成圓點導覽
+            // 只有多張圖才需要顯示
+            pdpDots.innerHTML = hasMany
+                ? images.map((_, i) => `
+                    <button class="pdp-dot ${i === 0 ? 'active' : ''}" data-dot="${i}" aria-label="第 ${i + 1} 張"></button>
+                `).join('')
+                : '';
+
+            // 生成縮圖列
+            // 只有多張圖才顯示縮圖
+            pdpThumbs.innerHTML = hasMany
+                ? images.map((src, i) => `
+                    <div class="pdp-thumb ${i === 0 ? 'active' : ''}" data-thumb="${i}">
+                        <img src="${escapeHtml(src)}" alt="縮圖 ${i + 1}">
+                    </div>
+                `).join('')
+                : '';
+
+            // 控制輪播相關元素的顯示與隱藏
+            pdpThumbs.style.display = hasMany ? 'flex' : 'none';
+            pdpDots.style.display = hasMany ? 'flex' : 'none';
+            pdpPrev.style.display = hasMany ? 'grid' : 'none';
+            pdpNext.style.display = hasMany ? 'grid' : 'none';
+
+            // 預設上一張按鈕不可按
+            pdpPrev.disabled = true;
+
+            // 如果只有一張圖，下一張也不能按；多張圖則由 goSlide() 再決定
+            pdpNext.disabled = !hasMany;
+
+            // 顯示彈窗
+            overlay.classList.add('is-open');
+
+            // 防止背景頁面捲動
+            document.body.style.overflow = 'hidden';
+
+            // 更新輪播狀態，讓畫面停在第一張
+            goSlide(0);
+        }
+
+        function closeModal() {
+            overlay.classList.remove('is-open');
+            document.body.style.overflow = '';
+            pdpCurrent = null;
+        }
+
+        // 切換圖片
+        pdpPrev.addEventListener('click', () => goSlide(slideIndex - 1));
+        pdpNext.addEventListener('click', () => goSlide(slideIndex + 1));
+
+        pdpDots.addEventListener('click', e => {
+            const btn = e.target.closest('[data-dot]');
+            if (btn) goSlide(Number(btn.dataset.dot));
+        });
+
+        pdpThumbs.addEventListener('click', e => {
+            const thumb = e.target.closest('[data-thumb]');
+            if (thumb) goSlide(Number(thumb.dataset.thumb));
+        });
+
+        // 數量控制
+        pdpQtyDec.addEventListener('click', () => {
+            pdpQtyInput.value = Math.max(1, Number(pdpQtyInput.value) - 1);
+        });
+        pdpQtyInc.addEventListener('click', () => {
+            const max = Number(pdpQtyInput.max) || 99;
+            pdpQtyInput.value = Math.min(max, Number(pdpQtyInput.value) + 1);
+        });
+        pdpQtyInput.addEventListener('change', () => {
+            const max = Number(pdpQtyInput.max) || 99;
+            pdpQtyInput.value = Math.max(1, Math.min(max, Number(pdpQtyInput.value) || 1));
+        });
+
+        // 關閉
+        document.getElementById('pdpClose').addEventListener('click', closeModal);
+        overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+        // 加入購物車
+        pdpAddBtn.addEventListener('click', async () => {
+            if (!pdpCurrent) return;
+            const productId = pdpCurrent.id;
+            const quantity = Number(pdpQtyInput.value) || 1;
+
+            pdpAddBtn.disabled = true;
+            pdpMsg.style.color = '';
+            pdpMsg.textContent = '加入中…';
+
+            try {
+                const resp = await fetch('../api/cart.php', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ action: 'add', product_id: productId, quantity }),
+                });
+
+                if (resp.status === 401) { location.href = 'login.html'; return; }
+
+                const data = await resp.json();
+                if (!resp.ok || !data.success) throw new Error(data.message || '加入購物車失敗');
+
+                pdpMsg.style.color = 'green';
+                pdpMsg.textContent = `✓ 已加入購物車（${quantity} 件）`;
+                setTimeout(() => {
+                    pdpMsg.textContent = '';
+                    closeModal();
+                }, 1200);
+            } catch (err) {
+                pdpMsg.style.color = '#c0392b';
+                pdpMsg.textContent = err.message || '加入失敗';
+            } finally {
+                pdpAddBtn.disabled = false;
+            }
+        });
+
+        // ── 商品頁主邏輯 ────────────────────────────────────────
         async function loadProductsPage() {
             const list = document.querySelector('[data-product-list]');
             const searchInput = document.querySelector('[data-search]');
@@ -107,7 +354,6 @@
                 const params = new URLSearchParams();
                 const query = searchInput?.value.trim();
                 const sort = sortSelect?.value;
-
                 if (query) params.set('q', query);
                 if (sort) params.set('sort', sort);
 
@@ -123,6 +369,10 @@
                         return;
                     }
 
+                    // 把所有商品存起來，供 modal 使用
+                    pdpProducts = {};
+                    data.items.forEach(p => { pdpProducts[p.id] = p; });
+
                     list.innerHTML = data.items.map(productCard).join('');
                 } catch (err) {
                     console.error(err);
@@ -133,41 +383,16 @@
                 window.clearTimeout(searchInput._timer);
                 searchInput._timer = window.setTimeout(renderProducts, 200);
             });
-
             sortSelect?.addEventListener('change', renderProducts);
-            list?.addEventListener('click', async (event) => {
-                const button = event.target.closest('[data-add-to-cart]');
-                if (!button) return;
 
-                const productId = Number(button.dataset.addToCart);
-                try {
-                    const resp = await fetch('../api/cart.php', {
-                        method: 'POST',
-                        credentials: 'same-origin',
-                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                        body: JSON.stringify({ action: 'add', product_id: productId, quantity: 1 }),
-                    });
-
-                    if (resp.status === 401) {
-                        location.href = 'login.html';
-                        return;
-                    }
-
-                    const contentType = resp.headers.get('content-type') || '';
-                    const payloadText = await resp.text();
-                    if (!contentType.includes('application/json')) {
-                        throw new Error(`伺服器回傳非 JSON：${payloadText.slice(0, 120)}`);
-                    }
-
-                    const data = JSON.parse(payloadText);
-                    if (!resp.ok || !data.success) throw new Error(data.message || '加入購物車失敗');
-
-                    button.textContent = '已加入';
-                    setTimeout(() => { button.textContent = '加入購物車'; }, 1200);
-                } catch (err) {
-                    alert(err.message || '加入購物車失敗');
-                }
+            // 點「加入購物車」→ 開 modal
+            list?.addEventListener('click', e => {
+                const btn = e.target.closest('[data-add-to-cart]');
+                if (!btn) return;
+                const product = pdpProducts[Number(btn.dataset.addToCart)];
+                if (product) openModal(product);
             });
+
             await renderProducts();
         }
 
