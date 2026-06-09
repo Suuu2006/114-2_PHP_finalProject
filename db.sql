@@ -4,8 +4,6 @@ TABLE: users
  - email: 登入用 email (唯一)
  - password: 密碼雜湊
  - phone: 聯絡電話
- -- - avatar_path: 頭像圖片路徑
- -- - birthday
  - is_admin: 是否為管理員
  - status: active | blocked
  - verified_at: 信箱驗證時間
@@ -26,9 +24,6 @@ CREATE TABLE users (
   email VARCHAR(191) NOT NULL,
   password VARCHAR(255) NOT NULL,
   phone VARCHAR(30) DEFAULT NULL,
-  -- avatar_path VARCHAR(255) DEFAULT NULL,
-  -- birthday DATE DEFAULT NULL,
-  -- address VARCHAR(255) DEFAULT NULL,
   is_admin TINYINT(1) NOT NULL DEFAULT 0,
   status ENUM('active', 'blocked') NOT NULL DEFAULT 'active',
   verified_at DATETIME DEFAULT NULL,
@@ -258,55 +253,3 @@ CREATE TABLE payments (
   CONSTRAINT fk_payments_order FOREIGN KEY (order_id) REFERENCES orders(id)
     ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-
-
--- TABLE: reviews
---  - id, user_id (FK), product_id (FK), order_id (FK nullable), rating, comment, status(visible/hidden), created_at
--- 顧客對商品或產品的評價
-
--- CREATE TABLE reviews (
---   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
---   user_id BIGINT UNSIGNED NOT NULL,
---   product_id BIGINT UNSIGNED NOT NULL,
---   order_id BIGINT UNSIGNED DEFAULT NULL,
---   rating TINYINT UNSIGNED NOT NULL,
---   comment TEXT DEFAULT NULL,
---   status ENUM('visible', 'hidden') NOT NULL DEFAULT 'visible',
---   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
---   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
---   PRIMARY KEY (id),
---   KEY idx_reviews_user_id (user_id),
---   KEY idx_reviews_product_id (product_id),
---   KEY idx_reviews_order_id (order_id),
---   CONSTRAINT fk_reviews_user FOREIGN KEY (user_id) REFERENCES users(id)
---     ON DELETE CASCADE ON UPDATE CASCADE,
---   CONSTRAINT fk_reviews_product FOREIGN KEY (product_id) REFERENCES products(id)
---     ON DELETE CASCADE ON UPDATE CASCADE,
---   CONSTRAINT fk_reviews_order FOREIGN KEY (order_id) REFERENCES orders(id)
---     ON DELETE SET NULL ON UPDATE CASCADE
--- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-
-
-OPTIONAL TABLE: coupons
- - id, code, discount_type(percent/fixed), amount, min_order_amount, deadline,
-is_active, usage_limit
- 優惠券或促銷碼管理（選用）
-
-CREATE TABLE coupons (
-  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  code VARCHAR(50) NOT NULL,
-  discount_type ENUM('percent', 'fixed') NOT NULL,
-  amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
-  min_order_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
-  expiry_date DATE DEFAULT NULL,
-  is_active TINYINT(1) NOT NULL DEFAULT 1,
-  usage_limit INT NOT NULL DEFAULT 1,
-  used_count INT NOT NULL DEFAULT 0,
-  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_coupons_code (code)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-

@@ -123,7 +123,7 @@
 
         function productCard(product) {
             const image = product.image_path
-                ? `<img src="${escapeHtml(product.image_path)}" alt="${escapeHtml(product.name)}">`
+                ? `<img src="../api/${escapeHtml(product.image_path)}" alt="${escapeHtml(product.name)}">`
                 : '<div class="product-placeholder">🍰</div>';
 
             return `
@@ -157,7 +157,7 @@
             ];
 
             const style = banner.image_path
-                ? `background-image: url('../${escapeHtml(banner.image_path)}'); background-size: cover; background-position: center;`
+                ? `background-image: url('../api/${escapeHtml(banner.image_path)}'); background-size: cover; background-position: center;`
                 : `background: ${gradients[index % gradients.length]};`;
 
             return `
