@@ -351,14 +351,8 @@
                 const formData = new FormData(checkoutForm);
                 const payload = Object.fromEntries(formData.entries());
                 const data = await postCart({ action: 'checkout', ...payload });
-                orderPanel.style.display = 'block';
-                orderResult.innerHTML = `
-                    <strong>訂單已成立</strong><br>
-                    訂單編號：${escapeHtml(data.order.order_no)}<br>
-                    取貨方式：${escapeHtml(data.order.fulfillment_type === 'delivery' ? '外送' : '取貨')}<br>
-                    付款方式：${escapeHtml(data.order.payment_method)}<br>
-                    訂單金額：${money(data.order.total)}
-                `;
+                localStorage.setItem('lastOrder', JSON.stringify(data.order));
+                showOrderResult(data.order);
                 cartStatus.textContent = '已結帳';
                 cartList.innerHTML = cartEmptyView();
                 updateSummary({ item_count: 0, subtotal: '0.00', total: '0.00' });
@@ -372,8 +366,29 @@
             }
         });
 
+        function showOrderResult(order) {
+            orderPanel.style.display = 'block';
+            orderResult.innerHTML = `
+                <strong>訂單已成立</strong><br>
+                訂單編號：${escapeHtml(order.order_no)}<br>
+                取貨方式：${escapeHtml(order.fulfillment_type === 'delivery' ? '外送' : '取貨')}<br>
+                付款方式：${escapeHtml(order.payment_method)}<br>
+                訂單金額：${money(order.total)}
+                <br><br>
+                <button class="button secondary" type="button" id="btnClearOrder" style="font-size:0.88rem;padding:8px 14px;">關閉此訂單紀錄</button>
+            `;
+            document.getElementById('btnClearOrder').addEventListener('click', () => {
+                localStorage.removeItem('lastOrder');
+                orderPanel.style.display = 'none';
+            });
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
             await loadCart();
+            const saved = localStorage.getItem('lastOrder');
+            if (saved) {
+                try { showOrderResult(JSON.parse(saved)); } catch (e) { localStorage.removeItem('lastOrder'); }
+            }
         });
     </script>
 </body>

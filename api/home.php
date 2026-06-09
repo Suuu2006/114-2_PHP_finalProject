@@ -15,7 +15,7 @@ $banners = $bannerStmt->fetchAll() ?: [];
 
 $banners = array_map(function ($b) {
     if (!empty($b['image_path']) && !str_starts_with($b['image_path'], '/') && !str_starts_with($b['image_path'], 'http')) {
-        $b['image_path'] = '../final-a04/api/' . ltrim($b['image_path'], '/');
+        $b['image_path'] = ltrim($b['image_path'], '/');
     }
     return $b;
 }, $banners);

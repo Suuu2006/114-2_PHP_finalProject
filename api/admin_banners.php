@@ -76,7 +76,7 @@ if (!isset($pdo) || !($pdo instanceof PDO)) {
 
 $action = $_GET['action'] ?? $_POST['action'] ?? 'list';
 $uploadDir = __DIR__ . '/uploads/banners/';
-$uploadUrl = '../api/uploads/banners/';
+$uploadUrl = 'uploads/banners/';
 
 try {
     if ($action === 'list') {
