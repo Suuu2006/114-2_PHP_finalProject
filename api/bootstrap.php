@@ -69,6 +69,7 @@ function api_fetch_products(PDO $pdo, array $filters = []): array
     return array_map(static function (array $row) use ($images): array {
         $productId = (int) $row['id'];
         $row['image_path'] = $images[$productId][0] ?? null;
+        $row['images'] = $images[$productId] ?? [];
         return $row;
     }, $products);
 }
