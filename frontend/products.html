@@ -19,9 +19,8 @@
                 <a href="./index.html">首頁</a>
                 <a class="is-active" href="./products.html">商品列表</a>
                 <a href="./cart.html">購物車 / 結帳</a>
-                <a href="login.html">會員登入</a>
-                <a href="register.html">會員註冊</a>
-                <a href="order.html">訂單明細</a>
+                <a href="./order.html">訂單明細</a>
+                <a id="authLink" href="./login.html">會員登入</a>
             </nav>
         </div>
     </header>
@@ -379,6 +378,7 @@
                     console.error(err);
                 }
             }
+            
 
             searchInput?.addEventListener('input', () => {
                 window.clearTimeout(searchInput._timer);
@@ -397,7 +397,24 @@
             await renderProducts();
         }
 
+        //檢查有沒有登入，動態將header調整成登出
+            async function checkAuth() {
+                const authLink = document.getElementById('authLink');
+                if (!authLink) return;
+                try {
+                    const resp = await fetch('../api/admin.php', { credentials: 'same-origin' });
+                    const data = await resp.json();
+                    if (data.logged_in) {
+                        authLink.textContent = '登出';
+                        authLink.href = '../api/logout.php';
+                    }
+                } catch (e) {
+                    // 不影響主頁功能，靜默失敗
+                }
+            }
+
         document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
             if (document.body.dataset.page === 'products') loadProductsPage();
         });
     </script>
