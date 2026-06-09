@@ -10,73 +10,6 @@ function api_json(array $payload, int $statusCode = 200): void
     exit;
 }
 
-function api_sample_banners(): array
-{
-    $now = date('Y-m-d H:i:s');
-
-    return [
-        [
-            'id' => 1,
-            'title' => '甜心小舖開幕限定',
-            'image_path' => null,
-            'link_url' => '../frontend/products.html',
-            'is_active' => 1,
-            'sort_order' => 1,
-            'created_at' => $now,
-        ],
-        [
-            'id' => 2,
-            'title' => '每日現做蛋糕預訂',
-            'image_path' => null,
-            'link_url' => '../frontend/products.html',
-            'is_active' => 1,
-            'sort_order' => 2,
-            'created_at' => $now,
-        ],
-    ];
-}
-
-function api_sample_products(): array
-{
-    $now = date('Y-m-d H:i:s');
-
-    return [
-        [
-            'id' => 1,
-            'name' => '草莓鮮奶油蛋糕',
-            'description' => '鬆軟海綿蛋糕搭配新鮮草莓與輕盈鮮奶油，適合生日與慶祝場合。',
-            'price' => '680.00',
-            'stock' => 12,
-            'status' => 'active',
-            'is_featured' => 1,
-            'image_path' => null,
-            'created_at' => $now,
-        ],
-        [
-            'id' => 2,
-            'name' => '法式可可千層',
-            'description' => '層層堆疊的可可薄餅，入口濃郁細緻，甜度控制剛剛好。',
-            'price' => '520.00',
-            'stock' => 8,
-            'status' => 'active',
-            'is_featured' => 1,
-            'image_path' => null,
-            'created_at' => $now,
-        ],
-        [
-            'id' => 3,
-            'name' => '焦糖海鹽布丁',
-            'description' => '滑順布丁搭配微苦焦糖，適合下午茶時段。',
-            'price' => '90.00',
-            'stock' => 36,
-            'status' => 'active',
-            'is_featured' => 0,
-            'image_path' => null,
-            'created_at' => $now,
-        ],
-    ];
-}
-
 function api_fetch_product_images(PDO $pdo, array $productIds): array
 {
     if (!$productIds) {
@@ -127,7 +60,7 @@ function api_fetch_products(PDO $pdo, array $filters = []): array
     $products = $stmt->fetchAll();
 
     if (!$products) {
-        return api_sample_products();
+        return [];
     }
 
     $productIds = array_map(static fn(array $row): int => (int) $row['id'], $products);
