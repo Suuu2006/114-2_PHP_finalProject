@@ -47,7 +47,7 @@ if (!isset($pdo) || !($pdo instanceof PDO)) {
 }
 
 $action    = $_GET['action'] ?? $_POST['action'] ?? 'list';
-$uploadUrl = '/final-a04/api/uploads/products/';
+$uploadUrl = '../api/uploads/products/';
 $uploadDir = __DIR__ . '/uploads/products/';
 if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
 
