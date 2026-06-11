@@ -171,12 +171,9 @@
             // 移動輪播容器，讓目前圖片移到可視位置
             pdpSlides.style.transform = `translateX(-${slideIndex * 100}%)`;
 
-            // 控制上一張按鈕：
-            // 第一張圖時不能再往前
+            // 控制上一張按鈕：第一張圖時不能再往前
             pdpPrev.disabled = slideIndex === 0;
-
-            // 控制下一張按鈕：
-            // 最後一張圖時不能再往後
+            // 控制下一張按鈕：最後一張圖時不能再往後
             pdpNext.disabled = slideIndex === images.length - 1;
             // 更新圓點狀態，把目前所在圖片的 dot 標成 active
             pdpDots.querySelectorAll('.pdp-dot').forEach((d, i) => d.classList.toggle('active', i === slideIndex));
