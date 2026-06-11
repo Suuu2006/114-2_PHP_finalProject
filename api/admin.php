@@ -22,16 +22,19 @@ if ($action === 'sales') {
     $period = $_GET['period'] ?? 'monthly';
     if (!in_array($period,['daily','weekly','monthly'],true)) $period='monthly';
     if (!isset($pdo) || !($pdo instanceof PDO)) json_out(['success'=>false,'message'=>'db_missing']);
+
     // 範例 SQL（依 period 聚合）
     if ($period==='monthly') {
         $sql = "SELECT DATE_FORMAT(created_at,'%Y-%m') AS label, SUM(total) AS total
                 FROM orders WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH)
                 GROUP BY label ORDER BY label";
+
     } elseif ($period==='weekly') {
         $sql = "SELECT CONCAT(YEAR(created_at),'-W',LPAD(WEEK(created_at,1),2,'0')) AS label, SUM(total) AS total
                 FROM orders WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 12 WEEK)
                 GROUP BY YEAR(created_at), WEEK(created_at,1)
                 ORDER BY YEAR(created_at), WEEK(created_at,1)";
+                
     } else {
         $sql = "SELECT DATE(created_at) AS label, SUM(total) AS total
                 FROM orders WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)

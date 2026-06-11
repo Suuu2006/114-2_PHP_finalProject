@@ -251,7 +251,7 @@
                         <div class="col-12">
                             <div class="card-order text-center py-5">
                                 <i class="bi bi-receipt d-block mb-3"
-                                   style="font-size:3rem;color:rgba(110,73,45,.35);"></i>
+                                style="font-size:3rem;color:rgba(110,73,45,.35);"></i>
                                 <p class="muted-small">目前沒有訂單</p>
                             </div>
                         </div>`;
@@ -269,7 +269,7 @@
                     const itemSummary = items.length
                         ? items.slice(0, 3).map(i =>
                             `${esc(i.product_name)} × ${i.quantity}`
-                          ).join('、') + (items.length > 3 ? `… 等 ${items.length} 項` : '')
+                        ).join('、') + (items.length > 3 ? `… 等 ${items.length} 項` : '')
                         : '無明細';
 
                     return `
@@ -341,7 +341,7 @@
                 document.getElementById('form_items').innerHTML = items.length
                     ? items.map(i => `
                         <div class="d-flex justify-content-between py-1"
-                             style="border-bottom:1px solid #eee;">
+                            style="border-bottom:1px solid #eee;">
                             <span>${esc(i.product_name)} × ${i.quantity}</span>
                             <span class="text-muted">${money(i.subtotal)}</span>
                         </div>`).join('')
