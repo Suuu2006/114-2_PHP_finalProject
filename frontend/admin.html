@@ -179,8 +179,16 @@
 
     <script>
         (() => {
-            const escapeHtml = s => s == null ? '' : String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-            const formatMoney = v => Number(v).toLocaleString('zh-TW', { style: 'currency', currency: 'TWD', maximumFractionDigits: 0 });
+
+            // 三個主按鈕改為直接導頁（簡單清楚）
+            document.getElementById('btnOrders').addEventListener('click', () => { location.href = 'admin_orders.html'; });
+            document.getElementById('btnProductsLink').addEventListener('click', () => { location.href = 'admin_products.html'; });
+            document.getElementById('btnUsersLink').addEventListener('click', () => { location.href = 'admin_members.html'; });
+            document.getElementById('btnBannersLink').addEventListener('click', () => { location.href = 'admin_banners.html'; });
+
+
+            const formatMoney = v => Number(v).toLocaleString('zh-TW', { 
+                style: 'currency', currency: 'TWD', maximumFractionDigits: 0 });
 
             // 主畫面圖表（初始化與切換週期）
             (function initMainChart() {
@@ -245,12 +253,7 @@
                 }
             }
 
-            // 三個主按鈕改為直接導頁（簡單清楚）
-            document.getElementById('btnOrders').addEventListener('click', () => { location.href = 'admin_orders.html'; });
-            document.getElementById('btnProductsLink').addEventListener('click', () => { location.href = 'admin_products.html'; });
-            document.getElementById('btnUsersLink').addEventListener('click', () => { location.href = 'admin_members.html'; });
-            document.getElementById('btnBannersLink').addEventListener('click', () => { location.href = 'admin_banners.html'; });
-
+            
             // 登出
             document.getElementById('btnLogout').addEventListener('click', async () => {
                 try { await fetch('../api/admin.php?action=logout', { method: 'POST' }); } catch (e) { }

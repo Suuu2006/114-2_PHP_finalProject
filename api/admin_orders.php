@@ -1,13 +1,5 @@
 <?php
-/**
- * admin_orders.php
- * 訂單管理 API，提供查詢、新增、編輯、刪除訂單功能
- * 所有回應皆為 JSON 格式
- */
 
-ini_set('display_errors', '0');
-error_reporting(E_ALL);
-ini_set('log_errors', '1');
 
 session_start();
 header('Content-Type: application/json; charset=utf-8');
@@ -34,7 +26,7 @@ if (!isset($pdo) || !($pdo instanceof PDO)) {
     json_out(['success' => false, 'message' => 'db_missing'], 500);
 }
 
-// ── 讀取 action 參數 ────────────────────────────────────────────────
+// ── 讀取 action 參數 ＄
 $action = $_GET['action'] ?? $_POST['action'] ?? 'list';
 
 try {
@@ -94,42 +86,6 @@ try {
         $order['items'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         json_out(['success' => true, 'data' => $order]);
-    }
-
-    // ── 新增訂單 ────────────────────────────────────────────────────
-    if ($action === 'create') {
-        $user_id        = intval($_POST['user_id'] ?? 0);
-        $total          = (float)($_POST['total_amount'] ?? 0);
-        $order_status   = $_POST['status'] ?? 'pending';
-        $payment_status = 'unpaid';
-        $payment_method = 'cash';
-        $note           = trim($_POST['notes'] ?? '');
-
-        if (!$user_id) json_out(['success' => false, 'message' => 'user_id_required'], 422);
-
-        // 驗證 order_status 是否為允許的值
-        $validStatus = ['pending', 'confirmed', 'ready', 'completed', 'cancelled'];
-        if (!in_array($order_status, $validStatus, true)) {
-            $order_status = 'pending';
-        }
-
-        // 產生唯一訂單編號（ORD + 時間戳 + 隨機4碼）
-        $order_no = 'ORD' . date('YmdHis') . strtoupper(bin2hex(random_bytes(2)));
-
-        $stmt = $pdo->prepare("
-            INSERT INTO orders
-                (user_id, order_no, order_status, payment_status, payment_method,
-                 subtotal, discount, total, note, created_at, updated_at)
-            VALUES
-                (?, ?, ?, ?, ?, ?, 0, ?, ?, NOW(), NOW())
-        ");
-        $stmt->execute([
-            $user_id, $order_no, $order_status, $payment_status,
-            $payment_method, $total, $total, $note
-        ]);
-
-        $newId = (int)$pdo->lastInsertId();
-        json_out(['success' => true, 'id' => $newId, 'order_no' => $order_no]);
     }
 
     // ── 編輯訂單 ────────────────────────────────────────────────────
