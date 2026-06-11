@@ -306,7 +306,7 @@
         const esc = s => s == null ? '' : String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const money = v => 'NT$ ' + Number(v).toLocaleString();
 
-        // ── Load products ─────────────────────────────────────────────────────
+        //載入商品列表
         async function loadProducts() {
             const grid = document.getElementById('productGrid');
             const countEl = document.getElementById('productCount');
@@ -365,8 +365,7 @@
                 grid.innerHTML = `<div class="col-12 text-center text-danger py-5"><i class="bi bi-exclamation-circle me-2"></i>載入失敗，請稍後再試</div>`;
             }
         }
-
-        // ── Open new / edit ───────────────────────────────────────────────────
+        // 打開新增商品的 Modal
         function openNew() {
             document.getElementById('productForm').reset();
             document.getElementById('form_id').value = '';
@@ -375,7 +374,7 @@
             document.getElementById('newImgPreviews').innerHTML = '';
             bsModal.show();
         }
-
+        // 打開編輯商品的 Modal，並載入商品資料
         async function openEdit(id) {
             try {
                 const j = await fetch(`${API}?action=get&id=${encodeURIComponent(id)}`, { credentials: 'same-origin' }).then(r => r.json());
@@ -403,7 +402,7 @@
                 bsModal.show();
             } catch { alert('伺服器錯誤'); }
         }
-
+        // 刪除既有圖片（如果是編輯模式且圖片有 id，才會有刪除按鈕）
         async function removeExistingImg(productId, imgId) {
             if (!confirm('確定刪除這張圖片？')) return;
             try {
@@ -415,8 +414,7 @@
                 else alert(j.message || '刪除失敗');
             } catch { alert('伺服器錯誤'); }
         }
-
-        // ── Delete product ────────────────────────────────────────────────────
+    // 刪除商品
         async function deleteProduct(id, name) {
             if (!confirm(`確定刪除商品「${name}」？`)) return;
             try {
@@ -425,8 +423,7 @@
                 else alert(j.message || '刪除失敗');
             } catch { alert('伺服器錯誤'); }
         }
-
-        // ── Form submit ───────────────────────────────────────────────────────
+        // 提交表單（新增或更新）
         document.getElementById('productForm').addEventListener('submit', async e => {
             e.preventDefault();
             const fd = new FormData(e.target);
@@ -449,8 +446,7 @@
                 alert('網路或伺服器錯誤，請查看 Console');
             }
         });
-
-        // ── New image preview ─────────────────────────────────────────────────
+        // 新增或編輯時選擇圖片後的預覽功能
         document.getElementById('form_images').addEventListener('change', function () {
             const wrap = document.getElementById('newImgPreviews');
             wrap.innerHTML = '';
@@ -460,11 +456,9 @@
             });
         });
 
-        // ── Toolbar ───────────────────────────────────────────────────────────
         document.getElementById('btnNew').addEventListener('click', openNew);
         document.getElementById('btnReload').addEventListener('click', loadProducts);
 
-        // ── Init ──────────────────────────────────────────────────────────────
         loadProducts();
     </script>
 </body>
