@@ -179,8 +179,8 @@
 
     <script>
         (() => {
-            const escapeHtml = s => s == null ? '' : String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-            const formatMoney = v => Number(v).toLocaleString('zh-TW', { style: 'currency', currency: 'TWD', maximumFractionDigits: 0 });
+            const formatMoney = v => Number(v).toLocaleString('zh-TW', { 
+                style: 'currency', currency: 'TWD', maximumFractionDigits: 0 });
 
             // 主畫面圖表（初始化與切換週期）
             (function initMainChart() {
